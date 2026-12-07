@@ -7,9 +7,9 @@ Entorno a registrar: modelo del Chromebook, versión de ChromeOS, salida de `cat
 ## 1. Instalación
 
 - [ ] `sha256sum --check --ignore-missing SHA256SUMS` responde `OK`.
-- [ ] `sudo apt install ./chromeos-file-explorer_0.1.0_amd64.deb` termina sin errores de dependencias.
+- [ ] `sudo apt install ./chromeos-file-explorer_0.1.1_amd64.deb` termina sin errores de dependencias.
 - [ ] La aplicación aparece en el lanzador, dentro de *Aplicaciones de Linux*, y abre una ventana.
-- [ ] `sudo apt remove chromeos-file-explorer` desinstala sin borrar documentos personales.
+- [ ] `sudo apt remove chrome-os-file-explorer` desinstala sin borrar documentos personales.
 
 ## 2. Interfaz
 

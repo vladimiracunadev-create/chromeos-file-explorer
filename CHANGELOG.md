@@ -7,6 +7,36 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 Nada por ahora. Lo previsto está en [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## [0.1.1] — 2026-12-07
+
+Sin cambios en el comportamiento de la aplicación: dependencias al día, demostración publicada y correcciones en la cadena de publicación.
+
+### Añadido
+
+- Demostración de la interfaz publicada en GitHub Pages (<https://vladimiracunadev-create.github.io/chromeos-file-explorer/>), con datos simulados y sin acceso a archivos reales.
+- Imagen de vista previa social reproducible (`docs/social-preview.html` y el paso correspondiente en `scripts/capturas.sh`).
+
+### Cambiado
+
+- La interfaz se compila con rutas relativas (`base: './'`), de modo que el mismo artefacto sirve dentro de la ventana Tauri y bajo el subdirectorio de GitHub Pages.
+- Dependencias de desarrollo: Vite 6 → 8 y TypeScript 5 → 7.
+- Acciones de GitHub: `checkout` y `setup-node` v4 → v7, `cache` v4 → v6, `upload-artifact` v4 → v7, `download-artifact` v4 → v8.
+
+### Corregido
+
+- Al lanzar la publicación a mano, el paquete se nombraba `chromeos-file-explorer_main_amd64.deb`: el workflow reutilizaba `GITHUB_REF_NAME`, que es una variable reservada y GitHub ignora el valor asignado. Ahora usa `RELEASE_TAG`.
+- Nombre del paquete Debian en el plan de validación: es `chrome-os-file-explorer`.
+
+### Verificado
+
+- Comprobación de tipos, pruebas de JavaScript y de Rust, y compilación del `.deb` sobre `debian:bookworm`, en CI.
+- Demostración publicada abierta en un navegador: navegación, orden, búsqueda y cambio de vista, sin errores de consola.
+- Artefactos de la publicación descargados y comprobados contra `SHA256SUMS`.
+
+### Pendiente
+
+- Sigue sin ejecutarse la validación en un Chromebook real ([docs/VALIDACION.md](docs/VALIDACION.md)).
+
 ## [0.1.0] — 2026-12-07
 
 Primera versión pública. Explorador de archivos de escritorio para el contenedor Linux (Crostini) de ChromeOS, con interfaz al estilo del Explorador de archivos de Windows 11.
@@ -56,5 +86,6 @@ Primera versión pública. Explorador de archivos de escritorio para el contened
 
 - Validación en un Chromebook real: operaciones sobre archivos, papelera en unidades externas, USB, permisos, rendimiento y consumo. Plan en [docs/VALIDACION.md](docs/VALIDACION.md). No se publican cifras de rendimiento porque aún no se han medido.
 
-[No publicado]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.0...HEAD
+[No publicado]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/tag/v0.1.0

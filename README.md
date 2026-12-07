@@ -75,15 +75,15 @@ En la **Terminal de Linux** del Chromebook (x86_64, Debian 12 o superior):
 
 ```bash
 cd ~/Downloads
-curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.1.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.1.1_amd64.deb
 curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-file-explorer_0.1.0_amd64.deb
+sudo apt install ./chromeos-file-explorer_0.1.1_amd64.deb
 ```
 
 La aplicación aparece en el lanzador de ChromeOS, dentro de la carpeta **Aplicaciones de Linux**, como *ChromeOS File Explorer*.
 
-Desinstalar: `sudo apt remove chrome-os-file-explorer` (ese es el nombre del paquete Debian; el archivo descargado se llama `chromeos-file-explorer_0.1.0_amd64.deb`).
+Desinstalar: `sudo apt remove chrome-os-file-explorer` (ese es el nombre del paquete Debian; el archivo descargado se llama `chromeos-file-explorer_0.1.1_amd64.deb`).
 
 > El `.deb` se compila en GitHub Actions sobre `debian:bookworm` con WebKitGTK 4.1, la misma base que usa Crostini. Verifica siempre el checksum antes de instalar.
 
@@ -166,7 +166,7 @@ Estructura del proyecto, decisiones y flujo de datos: **[docs/ARQUITECTURA.md](d
 
 ## Estado del proyecto
 
-Versión **0.1.0**, primera versión pública. Se declara solo lo verificado:
+Versión **0.1.1**, publicada el 7 de diciembre de 2026. Se declara solo lo verificado:
 
 | Comprobación | Estado |
 | --- | --- |

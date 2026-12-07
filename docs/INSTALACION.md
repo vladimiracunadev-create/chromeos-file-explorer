@@ -16,10 +16,10 @@ Si tu contenedor es anterior a Debian 12, actualízalo siguiendo la documentaci�
 
 ```bash
 cd ~/Downloads
-curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.1.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.1.1_amd64.deb
 curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-file-explorer_0.1.0_amd64.deb
+sudo apt install ./chromeos-file-explorer_0.1.1_amd64.deb
 ```
 
 `apt install ./archivo.deb` resuelve las dependencias del sistema (GTK3, WebKitGTK 4.1). Si `sha256sum` no responde `OK`, **no instales el archivo**: vuelve a descargarlo o abre una incidencia.
@@ -32,7 +32,7 @@ La aplicación queda en el lanzador de ChromeOS, dentro de **Aplicaciones de Lin
 sudo apt remove chrome-os-file-explorer
 ```
 
-El paquete Debian se llama `chrome-os-file-explorer` (lo deriva Tauri del nombre del producto), aunque el archivo publicado sea `chromeos-file-explorer_0.1.0_amd64.deb`. Compruébalo con `dpkg -l | grep explorer`.
+El paquete Debian se llama `chrome-os-file-explorer` (lo deriva Tauri del nombre del producto), aunque el archivo publicado sea `chromeos-file-explorer_0.1.1_amd64.deb`. Compruébalo con `dpkg -l | grep explorer`.
 
 No se borran tus documentos. Las preferencias de la interfaz (tema, vista, favoritos) viven en el almacenamiento local de la ventana WebKit y desaparecen al eliminar el perfil de la aplicación.
 
@@ -90,7 +90,7 @@ bash scripts/build-chromeos.sh
 El script comprueba las herramientas y las bibliotecas, limita Cargo a dos trabajos en paralelo (`CARGO_BUILD_JOBS=2`, pensado para equipos con 8 GB de RAM), ejecuta las pruebas y genera el paquete:
 
 ```
-src-tauri/target/release/bundle/deb/chromeos-file-explorer_0.1.0_amd64.deb
+src-tauri/target/release/bundle/deb/chromeos-file-explorer_0.1.1_amd64.deb
 ```
 
 Instálalo con `sudo apt install ./src-tauri/target/release/bundle/deb/*.deb`.
