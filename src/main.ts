@@ -1,4 +1,4 @@
-import { call, isDesktop } from './api.js';
+import { call, isDemo } from './api.js';
 import { icon } from './icons.js';
 import { basename, breadcrumbs, formatSize, kindLabel, orderEntries, statusSummary } from './model.js';
 
@@ -241,7 +241,7 @@ function render() {
 
   if (tab().results) setNotice(`Resultados de «${tab().query}» en ${listing?.path} (${SEARCH_LIMITS}).`, 'search');
   else if (listing?.truncated) setNotice(`Listado limitado a ${MAX_ENTRIES.toLocaleString('es-CL')} elementos.`);
-  else if (!isDesktop) setNotice('Modo demostración en el navegador: los datos son simulados y no se modifica ningún archivo.');
+  else if (isDemo) setNotice('Modo demostración en el navegador: los datos son simulados y no se modifica ningún archivo.');
   else setNotice('');
 
   syncSelection();
@@ -887,7 +887,7 @@ async function start() {
   const sort = restore('sort', { key: 'name', direction: 1 });
   state.sort = sort.key;
   state.direction = sort.direction;
-  const demo = isDesktop ? { theme: null, view: null, path: null, details: false } : demoOptions();
+  const demo = isDemo ? demoOptions() : { theme: null, view: null, path: null, details: false };
   const theme = demo.theme ?? restore<string>('theme', 'light');
   if (theme === 'dark') document.body.classList.add('dark');
   wire();

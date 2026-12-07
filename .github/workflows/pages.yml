@@ -35,7 +35,9 @@ jobs:
           node-version: '22'
       - run: npm install -g pnpm@10
       - run: pnpm install --no-frozen-lockfile
-      - run: pnpm typecheck && pnpm test && pnpm build
+      - run: pnpm typecheck && pnpm test
+      # Compilación de demostración: datos simulados, nunca el build que empaqueta el .deb.
+      - run: pnpm build:demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -22,6 +22,10 @@ Sin cambios en el comportamiento de la aplicación: dependencias al día, demost
 - Dependencias de desarrollo: Vite 6 → 8 y TypeScript 5 → 7.
 - Acciones de GitHub: `checkout` y `setup-node` v4 → v7, `cache` v4 → v6, `upload-artifact` v4 → v7, `download-artifact` v4 → v8.
 
+### Seguridad
+
+- El modo demostración pasa a decidirse al compilar (`VITE_DEMO`) en lugar de detectarse en tiempo de ejecución. La aplicación instalada no puede mostrar un sistema de archivos simulado por un fallo de detección, y `src/demo.ts` ya no se incluye en el paquete.
+
 ### Corregido
 
 - Al lanzar la publicación a mano, el paquete se nombraba `chromeos-file-explorer_main_amd64.deb`: el workflow reutilizaba `GITHUB_REF_NAME`, que es una variable reservada y GitHub ignora el valor asignado. Ahora usa `RELEASE_TAG`.

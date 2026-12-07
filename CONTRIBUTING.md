@@ -16,6 +16,8 @@ pnpm dev:web      # interfaz en el navegador con datos simulados (cualquier sist
 pnpm tauri dev    # aplicación completa; requiere Linux con Rust y WebKitGTK 4.1
 ```
 
+El modo demostración se activa con `VITE_DEMO=1` al compilar, nunca en tiempo de ejecución: `pnpm build` (el build que empaqueta el `.deb`) deja fuera `src/demo.ts`. No introduzcas rutas que puedan servir datos simulados en la aplicación instalada.
+
 ## Antes de enviar
 
 Todo *pull request* debe pasar, en local:

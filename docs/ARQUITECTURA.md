@@ -99,10 +99,14 @@ IPC → Rust `transfer` → por cada ruta: `mutable()` → `vacant()` → `copy_
 
 ## Modo demostración
 
-`src/api.ts` detecta si existe `__TAURI_INTERNALS__` en `window`:
+El modo se decide **al compilar**, no en tiempo de ejecución (`src/api.ts`):
 
-- **Dentro de Tauri** → `invoke()` real.
-- **En un navegador** (`pnpm dev:web`) → `src/demo.ts`, un árbol en memoria de solo lectura. La interfaz muestra un aviso permanente y las operaciones de escritura devuelven un error explicativo.
+| Compilación | `VITE_DEMO` | Resultado |
+| --- | --- | --- |
+| `pnpm build` — la que empaqueta el `.deb` | sin definir | Todas las llamadas van a `invoke()`. `src/demo.ts` **no entra en el paquete**: Rollup lo descarta porque solo se importa de forma dinámica dentro de la rama de demostración. |
+| `pnpm build:demo` y `pnpm dev:web` | `1` (ver `.env.demo`) | Las llamadas van a `src/demo.ts`, un árbol en memoria de solo lectura. La interfaz muestra un aviso permanente y las operaciones de escritura devuelven un error explicativo. |
+
+Se hizo así a propósito: con una detección en tiempo de ejecución, un fallo del puente IPC habría hecho que la aplicación instalada mostrara un sistema de archivos falso. Ahora, si el puente no estuviera disponible, `invoke()` lanza un error visible.
 
 Sirve para revisar la interfaz en cualquier sistema operativo y para generar capturas reproducibles. Los parámetros de URL `?theme=`, `?view=`, `?path=` y `?details=1` fijan el estado inicial **solo** en este modo; ver `scripts/capturas.sh`.
 

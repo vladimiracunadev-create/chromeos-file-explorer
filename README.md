@@ -160,6 +160,8 @@ pnpm check        # typecheck + pruebas unitarias + build
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
+> La aplicación instalada **nunca** usa datos simulados: el modo demostración se activa al compilar (`VITE_DEMO=1`) y el código de `src/demo.ts` no entra en el `.deb`.
+
 El **modo demostración** usa un sistema de archivos en memoria (`src/demo.ts`) y nunca toca archivos reales; sirve para revisar la interfaz en cualquier sistema operativo y para generar las capturas de la documentación con `scripts/capturas.sh`. Está publicado en <https://vladimiracunadev-create.github.io/chromeos-file-explorer/>: se puede navegar, ordenar, buscar y cambiar de vista, pero los datos son simulados y las operaciones de escritura devuelven un aviso. Para gestionar archivos de verdad hay que instalar el `.deb` en el Chromebook.
 
 Estructura del proyecto, decisiones y flujo de datos: **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**.
