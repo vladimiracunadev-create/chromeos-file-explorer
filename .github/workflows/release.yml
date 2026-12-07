@@ -65,4 +65,7 @@ jobs:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           ls -l artefactos
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY"               --title "$TAG"               --notes "Consulta el registro de cambios en CHANGELOG.md. Verifica el paquete con: sha256sum --check --ignore-missing SHA256SUMS"
+          fi
           gh release upload "$TAG" artefactos/* --clobber --repo "$GITHUB_REPOSITORY"
