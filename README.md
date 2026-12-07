@@ -11,7 +11,7 @@
 [![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Plataforma](https://img.shields.io/badge/plataforma-ChromeOS%20%2F%20Debian%20x86__64-4285F4?logo=googlechrome&logoColor=white)](https://support.google.com/chromebook/answer/9145439)
 
-[Instalación](#instalación) · [Uso](#uso) · [Atajos](#atajos-de-teclado) · [Comparativa](docs/COMPARATIVA.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Estado del proyecto](#estado-del-proyecto)
+[**Probar la interfaz en el navegador**](https://vladimiracunadev-create.github.io/chromeos-file-explorer/) · [Instalación](#instalación) · [Uso](#uso) · [Atajos](#atajos-de-teclado) · [Comparativa](docs/COMPARATIVA.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Estado del proyecto](#estado-del-proyecto)
 
 <img src="docs/img/explorador-claro.png" alt="Ventana del explorador en tema claro, con pestañas, barra de comandos, ruta de navegación y vista de detalles" width="900">
 
@@ -160,7 +160,7 @@ pnpm check        # typecheck + pruebas unitarias + build
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-El **modo demostración** (`pnpm dev:web`) usa un sistema de archivos en memoria (`src/demo.ts`) y nunca toca archivos reales; sirve para revisar la interfaz en cualquier sistema operativo y para generar las capturas de la documentación con `scripts/capturas.sh`.
+El **modo demostración** usa un sistema de archivos en memoria (`src/demo.ts`) y nunca toca archivos reales; sirve para revisar la interfaz en cualquier sistema operativo y para generar las capturas de la documentación con `scripts/capturas.sh`. Está publicado en <https://vladimiracunadev-create.github.io/chromeos-file-explorer/>: se puede navegar, ordenar, buscar y cambiar de vista, pero los datos son simulados y las operaciones de escritura devuelven un aviso. Para gestionar archivos de verdad hay que instalar el `.deb` en el Chromebook.
 
 Estructura del proyecto, decisiones y flujo de datos: **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**.
 
