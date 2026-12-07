@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Explorador de archivos</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+
+<body>
+  <div id="app">
+    <!-- Franja de pestañas, como el Explorador de Windows 11 -->
+    <div class="tabbar">
+      <div id="tabs" class="tabs" role="tablist" aria-label="Pestañas"></div>
+      <button id="addtab" class="iconbtn" title="Nueva pestaña (Ctrl+T)" aria-label="Nueva pestaña"></button>
+      <span class="grow"></span>
+      <button id="theme" class="iconbtn" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema"></button>
+    </div>
+
+    <!-- Barra de comandos -->
+    <div id="commandbar" class="commandbar" role="toolbar" aria-label="Comandos">
+      <button class="cmd" data-menu="new" aria-haspopup="menu">Nuevo</button>
+      <span class="sep"></span>
+      <button class="cmd icononly" data-action="cut" title="Cortar (Ctrl+X)" aria-label="Cortar"></button>
+      <button class="cmd icononly" data-action="copy" title="Copiar (Ctrl+C)" aria-label="Copiar"></button>
+      <button class="cmd icononly" data-action="paste" title="Pegar (Ctrl+V)" aria-label="Pegar"></button>
+      <button class="cmd icononly" data-action="rename" title="Cambiar nombre (F2)" aria-label="Cambiar nombre"></button>
+      <button class="cmd icononly" data-action="trash" title="Enviar a la papelera (Supr)" aria-label="Enviar a la papelera"></button>
+      <span class="sep"></span>
+      <button class="cmd" data-menu="sort" aria-haspopup="menu">Ordenar</button>
+      <button class="cmd" data-menu="view" aria-haspopup="menu">Ver</button>
+      <span class="sep"></span>
+      <button class="cmd" data-action="favorite" title="Anclar la carpeta actual a Favoritos">Anclar</button>
+      <span class="grow"></span>
+      <button id="detailstoggle" class="cmd" title="Panel de detalles (Alt+Mayús+P)">Detalles</button>
+    </div>
+
+    <!-- Barra de direcciones -->
+    <div class="navbar">
+      <button id="back" class="iconbtn" title="Atrás (Alt+Flecha izquierda)" aria-label="Atrás"></button>
+      <button id="forward" class="iconbtn" title="Adelante (Alt+Flecha derecha)" aria-label="Adelante"></button>
+      <button id="up" class="iconbtn" title="Subir a la carpeta contenedora (Alt+Flecha arriba)" aria-label="Subir"></button>
+      <button id="refresh" class="iconbtn" title="Actualizar (F5)" aria-label="Actualizar"></button>
+      <div class="address">
+        <div id="crumbs" class="crumbs" role="navigation" aria-label="Ruta"></div>
+        <form id="addressForm" hidden>
+          <input id="address" aria-label="Escribir la ruta de la carpeta" autocomplete="off" spellcheck="false">
+        </form>
+      </div>
+      <form id="searchForm" class="searchbox">
+        <span id="searchicon"></span>
+        <input id="search" aria-label="Buscar en la carpeta actual" placeholder="Buscar" autocomplete="off">
+      </form>
+    </div>
+
+    <main>
+      <!-- Panel de navegación -->
+      <nav id="sidebar" aria-label="Panel de navegación">
+        <div class="group"><h2>Acceso rápido</h2><div id="places"></div></div>
+        <div class="group"><h2>Favoritos</h2><div id="favorites"></div></div>
+        <div class="group"><h2>Carpetas de esta vista</h2><div id="tree"></div></div>
+      </nav>
+
+      <section id="content">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="columns" class="row head" role="row">
+          <button data-sort="name" role="columnheader">Nombre</button>
+          <button data-sort="modified" role="columnheader">Fecha de modificación</button>
+          <button data-sort="kind" role="columnheader">Tipo</button>
+          <button data-sort="size" role="columnheader">Tamaño</button>
+        </div>
+        <div id="files" class="files" role="listbox" aria-multiselectable="true" tabindex="0" aria-label="Lista de archivos"></div>
+        <div id="empty" class="empty" hidden></div>
+      </section>
+
+      <!-- Panel de detalles -->
+      <aside id="details" aria-label="Detalles" hidden>
+        <div class="detailhead">
+          <h2>Detalles</h2>
+          <button id="closeDetails" class="iconbtn" title="Cerrar el panel de detalles" aria-label="Cerrar detalles"></button>
+        </div>
+        <div id="detailbody"></div>
+      </aside>
+    </main>
+
+    <!-- Barra de estado -->
+    <footer class="statusbar">
+      <span id="status" aria-live="polite"></span>
+      <span class="grow"></span>
+      <div id="viewtoggle" class="viewtoggle" role="group" aria-label="Diseño de la vista"></div>
+    </footer>
+  </div>
+
+  <div id="menu" class="menu" role="menu" hidden></div>
+
+  <dialog id="dialog">
+    <form method="dialog">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText"></p>
+      <input id="dialogInput" autocomplete="off" spellcheck="false">
+      <div class="dialogbuttons">
+        <button value="ok" class="primary">Aceptar</button>
+        <button value="cancel">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

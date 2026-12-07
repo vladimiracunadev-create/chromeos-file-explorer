@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Interfaz (tipos, pruebas, build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g pnpm@10
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  package:
+    name: Paquete .deb (debian:bookworm)
+    runs-on: ubuntu-24.04
+    container: debian:bookworm
+    steps:
+      - name: Dependencias del sistema
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git curl ca-certificates build-essential \
+            pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libssl-dev file libxdo-dev xdg-utils libglib2.0-bin
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g pnpm@10
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Caché de Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: cargo-bookworm-${{ hashFiles('src-tauri/Cargo.toml') }}
+      - run: pnpm install --no-frozen-lockfile
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - run: pnpm tauri build --bundles deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chromeos-file-explorer-deb
+          path: src-tauri/target/release/bundle/deb/*.deb
+          if-no-files-found: error

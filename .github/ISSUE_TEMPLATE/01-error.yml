@@ -1,0 +1,54 @@
+name: Informe de error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por el reporte. Si se trata de un problema de seguridad, **no** uses este formulario: sigue [SECURITY.md](https://github.com/vladimiracunadev-create/chromeos-file-explorer/blob/main/SECURITY.md).
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Qué ocurre
+      description: Qué esperabas y qué ocurrió en su lugar. Incluye el mensaje exacto si lo hubo.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abrir la carpeta ...
+        2. Seleccionar ...
+        3. Pulsar ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la aplicación
+      placeholder: '0.1.0 (.deb publicado) o compilada desde el commit abc1234'
+    validations:
+      required: true
+  - type: textarea
+    id: entorno
+    attributes:
+      label: Entorno
+      description: 'Salida de: `cat /etc/os-release`, `uname -m` y versión de ChromeOS.'
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Información adicional
+      description: Capturas, ubicación implicada (HOME, unidad USB, Drive...), tipo de sistema de archivos.
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado incidencias parecidas ya abiertas.
+          required: true
+        - label: La carpeta implicada está compartida con Linux desde la aplicación Archivos.
+          required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Preguntas de uso
+    url: https://github.com/vladimiracunadev-create/chromeos-file-explorer/blob/main/docs/FAQ.md
+    about: Antes de abrir una incidencia, revisa las preguntas frecuentes.
+  - name: Problemas de seguridad
+    url: https://github.com/vladimiracunadev-create/chromeos-file-explorer/security/advisories/new
+    about: Repórtalos en privado, nunca en una incidencia pública.

@@ -1,0 +1,11 @@
+# Dependencias y artefactos de compilación
+node_modules/
+dist/
+src-tauri/target/
+*.deb
+
+# Entorno local
+.env
+.env.*
+.DS_Store
+Thumbs.db

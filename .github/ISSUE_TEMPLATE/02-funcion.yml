@@ -1,0 +1,31 @@
+name: Propuesta de función
+description: Sugerir una mejora o una función nueva
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Describe la situación real, no solo la solución que imaginas.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+    validations:
+      required: true
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Cómo lo resuelven otras herramientas
+      description: Explorador de Windows 11, Archivos de ChromeOS, GNOME Files, Thunar, Files... Ver docs/COMPARATIVA.md.
+  - type: checkboxes
+    id: alcance
+    attributes:
+      label: Alcance
+      options:
+        - label: He revisado docs/ROADMAP.md y no está ya previsto.
+          required: true
+        - label: La propuesta encaja con el principio de no sobrescribir ni borrar de forma permanente.
+          required: false
