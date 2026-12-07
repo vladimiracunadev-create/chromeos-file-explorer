@@ -83,7 +83,7 @@ sudo apt install ./chromeos-file-explorer_0.1.0_amd64.deb
 
 La aplicación aparece en el lanzador de ChromeOS, dentro de la carpeta **Aplicaciones de Linux**, como *ChromeOS File Explorer*.
 
-Desinstalar: `sudo apt remove chromeos-file-explorer`.
+Desinstalar: `sudo apt remove chrome-os-file-explorer` (ese es el nombre del paquete Debian; el archivo descargado se llama `chromeos-file-explorer_0.1.0_amd64.deb`).
 
 > El `.deb` se compila en GitHub Actions sobre `debian:bookworm` con WebKitGTK 4.1, la misma base que usa Crostini. Verifica siempre el checksum antes de instalar.
 

@@ -29,8 +29,10 @@ La aplicación queda en el lanzador de ChromeOS, dentro de **Aplicaciones de Lin
 ### Desinstalar
 
 ```bash
-sudo apt remove chromeos-file-explorer
+sudo apt remove chrome-os-file-explorer
 ```
+
+El paquete Debian se llama `chrome-os-file-explorer` (lo deriva Tauri del nombre del producto), aunque el archivo publicado sea `chromeos-file-explorer_0.1.0_amd64.deb`. Compruébalo con `dpkg -l | grep explorer`.
 
 No se borran tus documentos. Las preferencias de la interfaz (tema, vista, favoritos) viven en el almacenamiento local de la ventana WebKit y desaparecen al eliminar el perfil de la aplicación.
 

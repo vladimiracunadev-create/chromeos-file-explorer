@@ -34,6 +34,11 @@
       "icons/128x128.png"
     ],
     "category": "Utility",
-    "shortDescription": "Explorador de archivos para ChromeOS Linux"
+    "shortDescription": "Explorador de archivos estilo Windows 11 para ChromeOS Linux",
+    "publisher": "vladimiracunadev-create",
+    "homepage": "https://github.com/vladimiracunadev-create/chromeos-file-explorer",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 chromeos-file-explorer contributors",
+    "longDescription": "Explorador de archivos de escritorio para el contenedor Linux (Crostini) de ChromeOS, con la interfaz del Explorador de archivos de Windows 11: pestanas, barra de comandos, ruta por segmentos, vistas de iconos, lista y detalles, panel de detalles y tema claro u oscuro. Limita las operaciones a HOME y a las carpetas que ChromeOS comparte con Linux, nunca sobrescribe archivos y no elimina de forma permanente."
   }
 }

@@ -37,9 +37,14 @@ jobs:
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: pnpm tauri build --bundles deb
       - name: Reunir artefactos y checksums
+        env:
+          GITHUB_REF_NAME: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           mkdir -p artefactos
-          cp src-tauri/target/release/bundle/deb/*.deb artefactos/
+          # Tauri nombra el paquete segun productName (con espacios): se publica con un nombre limpio.
+          for f in src-tauri/target/release/bundle/deb/*.deb; do
+            cp "$f" "artefactos/chromeos-file-explorer_${GITHUB_REF_NAME#v}_amd64.deb"
+          done
           cd artefactos
           sha256sum *.deb > SHA256SUMS
           cat SHA256SUMS
