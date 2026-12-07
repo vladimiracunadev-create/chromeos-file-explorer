@@ -18,8 +18,8 @@ jobs:
     name: Interfaz (tipos, pruebas, build)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: npm install -g pnpm@10
@@ -39,14 +39,14 @@ jobs:
           apt-get install -y --no-install-recommends git curl ca-certificates build-essential \
             pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             librsvg2-dev libssl-dev file libxdo-dev xdg-utils libglib2.0-bin
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: npm install -g pnpm@10
       - uses: dtolnay/rust-toolchain@stable
       - name: Caché de Cargo
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -56,7 +56,7 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: pnpm tauri build --bundles deb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: chromeos-file-explorer-deb
           path: src-tauri/target/release/bundle/deb/*.deb
