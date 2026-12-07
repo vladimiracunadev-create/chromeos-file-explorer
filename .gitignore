@@ -7,5 +7,7 @@ src-tauri/target/
 # Entorno local
 .env
 .env.*
+# El fichero de la compilación de demostración no lleva secretos: solo VITE_DEMO=1.
+!.env.demo
 .DS_Store
 Thumbs.db
