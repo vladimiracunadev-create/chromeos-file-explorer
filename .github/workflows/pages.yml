@@ -9,6 +9,7 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'vite.config.ts'
+      - '.env.demo'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -38,9 +39,9 @@ jobs:
       - run: pnpm typecheck && pnpm test
       # Compilación de demostración: datos simulados, nunca el build que empaqueta el .deb.
       - run: pnpm build:demo
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
