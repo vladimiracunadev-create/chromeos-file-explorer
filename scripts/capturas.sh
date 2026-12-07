@@ -34,4 +34,9 @@ captura explorador-claro.png  '?path=/home/usuario/Documents'
 captura explorador-oscuro.png '?theme=dark&path=/home/usuario/Documents&details=1'
 captura explorador-iconos.png '?view=icons&path=/home/usuario/Downloads'
 
+# Imagen de vista previa social (1280x640) que se sube en Ajustes > General > Social preview.
+social_opts="--headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files"
+"$BROWSER" $social_opts --force-device-scale-factor=1 --window-size=1280,640 --virtual-time-budget=4000 --screenshot="$OUT/social-preview.png" "file://$PWD/docs/social-preview.html"
+echo 'docs/img/social-preview.png'
+
 echo 'Capturas generadas. Los datos provienen de src/demo.ts; no hay rutas ni archivos reales.'

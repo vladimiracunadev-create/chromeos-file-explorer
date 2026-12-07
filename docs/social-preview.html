@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 1280px 640px; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1280px; height: 640px; overflow: hidden;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(900px 620px at 8% 0%, #1d3350 0%, #151a21 55%, #101318 100%);
+    color: #fff; display: flex; align-items: center;
+  }
+  .left { width: 560px; padding: 0 0 0 68px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 17px; letter-spacing: .14em; text-transform: uppercase;
+    color: #60cdff; font-weight: 600; margin-bottom: 22px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #60cdff; }
+  h1 { font-size: 60px; line-height: 1.04; font-weight: 700; letter-spacing: -.02em; }
+  h1 span { color: #60cdff; }
+  p.tag { margin-top: 20px; font-size: 24px; line-height: 1.38; color: #c8d3e0; }
+  ul { margin-top: 28px; list-style: none; display: grid; gap: 12px; }
+  li { font-size: 19px; color: #e6edf5; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  li b { color: #9fb3c8; font-weight: 500; }
+  .check { width: 22px; height: 22px; flex: none; border-radius: 50%; background: rgba(96,205,255,.16);
+           display: flex; align-items: center; justify-content: center; color: #60cdff; font-size: 13px; }
+  .right { flex: 1; height: 100%; position: relative; overflow: hidden; }
+  .shot {
+    position: absolute; top: 96px; left: 36px; width: 880px;
+    border-radius: 14px; border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 40px 90px rgba(0,0,0,.62);
+  }
+  .foot { position: absolute; left: 68px; bottom: 44px; font-size: 18px; color: #8ea1b5; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="kicker"><span class="dot"></span>ChromeOS · Crostini</div>
+    <h1>ChromeOS<br>File <span>Explorer</span></h1>
+    <p class="tag">El explorador de archivos de escritorio que le falta a tu Chromebook con Linux.</p>
+    <ul>
+      <li><span class="check">✓</span>Pestañas, comandos <b>y panel de detalles</b></li>
+      <li><span class="check">✓</span>Tauri 2 + Rust, <b>sin Electron</b></li>
+      <li><span class="check">✓</span>Nunca sobrescribe <b>ni borra en permanente</b></li>
+    </ul>
+    <div class="foot">github.com/vladimiracunadev-create/chromeos-file-explorer</div>
+  </div>
+  <div class="right">
+    <img class="shot" src="img/explorador-claro.png" alt="">
+  </div>
+</body>
+</html>

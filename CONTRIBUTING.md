@@ -66,6 +66,8 @@ pnpm build && pnpm preview &
 bash scripts/capturas.sh
 ```
 
+El mismo script genera `docs/img/social-preview.png` (1280×640) a partir de `docs/social-preview.html`. GitHub no permite subir esa imagen por API: se carga a mano en *Settings → General → Social preview*.
+
 No subas capturas con datos personales ni con rutas reales.
 
 ## Mensajes de *commit*
