@@ -187,6 +187,7 @@ function renderFiles() {
     row.tabIndex = -1;
     row.setAttribute('role', 'option');
     row.setAttribute('aria-selected', String(state.selected.has(entry.path)));
+    row.setAttribute('aria-label', entry.name);
     row.title = entry.path;
 
     const name = document.createElement('span');
@@ -515,6 +516,7 @@ function openMenu(items: MenuItem[], x: number, y: number) {
       item.icon,
     );
     b.setAttribute('role', 'menuitem');
+    b.setAttribute('aria-label', item.label);
     if (item.checked !== undefined) {
       const mark = document.createElement('span');
       mark.className = 'mark';
