@@ -73,20 +73,55 @@ Detalle completo en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y [SECURITY.md]
 
 ## Instalación
 
-### Opción A — en el Chromebook, sin Linux (recomendada)
+Un Chromebook admite tres familias de aplicaciones —web, Android y Linux— y el proyecto publica un instalador para cada una. Elige una fila; no hace falta más de una.
+
+| Vía | Qué instalas | Esfuerzo | Necesita Linux | Necesita Terminal |
+| --- | --- | --- | --- | --- |
+| **A. Desde Chrome** (recomendada) | La aplicación web instalable | Dos clics | No | No |
+| **B. APK** (Android) | `chromeos-file-explorer_0.2.0.apk` | Activar ADB una vez | Sí | Sí |
+| **C. Google Play** | `chromeos-file-explorer_0.2.0.aab` publicado por ti | Cuenta de desarrollador | No | No |
+| **D. AppImage** (Linux) | `chromeos-file-explorer_0.2.0_amd64.AppImage` | Dar permiso de ejecución | Sí | Sí |
+| **E. Paquete `.deb`** (Linux) | `chromeos-file-explorer_0.2.0_amd64.deb` | `sudo apt install` | Sí | Sí |
+| **F. Servirla tú** | `chromeos-file-explorer_0.2.0_web.zip` | Un servidor HTTPS | No | No |
+
+Las tres primeras son **la misma aplicación**: A se instala desde el navegador, B y C la empaquetan en un contenedor Android. D y E son la versión nativa de Linux, con backend en Rust. Todas respetan las mismas garantías: nunca sobrescriben y no borran en permanente.
+
+### A — desde Chrome, sin Linux (recomendada)
 
 1. Abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> en **Chrome**.
 2. En la barra de direcciones pulsa el icono **Instalar** (o menú **⋮ → Transmitir, guardar y compartir → Instalar página como aplicación**).
 3. La aplicación queda en el **lanzador de ChromeOS** y se abre en su propia ventana, sin barra de navegador.
 4. Dentro, pulsa **Agregar carpeta…**: se abre el selector de Archivos de ChromeOS. Elige *Mis archivos*, *Descargas*, una carpeta de Drive o una unidad USB y acepta el permiso de edición.
 
-Puedes agregar varias carpetas y quitarlas con clic derecho en el panel lateral. No hace falta Terminal, ni Linux, ni permisos de administrador.
+Requisitos: **Chrome 86 o superior** —la versión que estrenó la File System Access API—, es decir cualquier ChromeOS actualizado. Firefox y Safari no admiten esta API.
 
-Requisitos: **Chrome 86 o superior** —la versión que estrenó la File System Access API—, es decir cualquier ChromeOS actualizado. Firefox y Safari no admiten esta API. Pasos con detalle y solución de problemas en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
+### B — APK en el lanzador de Android
 
-### Opción B — paquete `.deb` para Crostini (avanzado)
+Descarga el `.apk` del [release](https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest) y, en la Terminal de Linux del Chromebook:
 
-Para quien ya usa el contenedor Linux. **ChromeOS no instala `.deb` con doble clic**: hay que usar la Terminal de Linux (x86_64, Debian 12 o superior).
+```bash
+adb connect arc
+adb install chromeos-file-explorer_0.2.0.apk
+```
+
+Antes hay que activar **Configuración → Desarrolladores → Desarrollar aplicaciones Android → Depuración por ADB**, lo que reinicia el equipo. Es un trámite de una sola vez; después la aplicación aparece como cualquier app Android.
+
+### C — Google Play
+
+El release incluye el `.aab` listo para subir a Play Console. Publicarlo requiere **tu** cuenta de desarrollador de Google Play (25 USD, pago único) y la revisión de Google. Una vez publicado se instala desde la Play Store del Chromebook, sin ADB y sin Linux.
+
+### D — AppImage en Crostini, sin instalar
+
+```bash
+chmod +x chromeos-file-explorer_0.2.0_amd64.AppImage
+./chromeos-file-explorer_0.2.0_amd64.AppImage
+```
+
+No instala nada en el sistema: es un único archivo ejecutable. Útil para probar sin tocar el contenedor.
+
+### E — paquete `.deb` en Crostini
+
+**ChromeOS no instala `.deb` con doble clic** desde la versión 145: hay que usar la Terminal de Linux (x86_64, Debian 12 o superior).
 
 ```bash
 cd ~/Downloads
@@ -96,21 +131,26 @@ sha256sum --check --ignore-missing SHA256SUMS
 sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb
 ```
 
-Aparece en el lanzador dentro de **Aplicaciones de Linux**. Desinstalar: `sudo apt remove chrome-os-file-explorer` (ese es el nombre del paquete Debian).
+Aparece en el lanzador dentro de **Aplicaciones de Linux**. Desinstalar: `sudo apt remove chrome-os-file-explorer`.
 
 Esta versión ve `$HOME` del contenedor y lo que ChromeOS comparta en `/mnt/chromeos` o `/mnt/shared` (**Archivos → clic derecho en la carpeta → Compartir con Linux**). No la ejecutes como `root`.
 
-### Opción C — compilar desde el código fuente
+### F — servirla tú mismo
+
+El zip contiene la aplicación web completa. Sírvelo por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros.
+
+### Compilar desde el código fuente
 
 ```bash
 git clone https://github.com/vladimiracunadev-create/chromeos-file-explorer.git
 cd chromeos-file-explorer
 pnpm install
-pnpm build:web        # aplicación web instalable: queda en dist/
-pnpm tauri build      # paquete .deb (requiere Rust y WebKitGTK; solo Linux)
+pnpm build:web                                  # aplicación web: queda en dist/
+pnpm tauri build --bundles deb appimage         # .deb y AppImage (requiere Rust y WebKitGTK)
+cd android && ./gradlew assembleRelease bundleRelease   # APK y AAB (requiere JDK 17 y Android SDK)
 ```
 
-Requisitos completos en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
+Verifica siempre los checksums antes de instalar nada: `sha256sum --check --ignore-missing SHA256SUMS`. Pasos con detalle y solución de problemas en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
 
 ## Uso
 

@@ -1,12 +1,25 @@
 # Instalación
 
-Hay tres vías. La **1** es la recomendada y la única que no necesita Linux.
+Un Chromebook admite tres familias de aplicaciones —web, Android y Linux— y este proyecto publica un instalador para cada una. **Elige una sola fila.** La 1 es la recomendada y la única que no necesita nada previo.
 
-| Vía | Para quién | Necesita Linux | Necesita Terminal |
-| --- | --- | --- | --- |
-| 1. Aplicación instalable desde Chrome | Cualquier Chromebook | No | No |
-| 2. Paquete `.deb` en Crostini | Quien ya usa el contenedor Linux | Sí | **Sí** |
-| 3. Compilar desde el código | Desarrollo | Para el `.deb` | Sí |
+| # | Vía | Qué instalas | Necesita Linux | Necesita Terminal | Arquitectura |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Desde Chrome** | La aplicación web instalable | No | No | Cualquiera |
+| 2 | **APK** (Android) | `chromeos-file-explorer_0.2.0.apk` | Sí, para ADB | Sí | Cualquiera |
+| 3 | **Google Play** | El `.aab`, publicado por ti | No | No | Cualquiera |
+| 4 | **AppImage** (Linux) | `…_amd64.AppImage`, sin instalar | Sí | Sí | x86_64 |
+| 5 | **Paquete `.deb`** (Linux) | `…_amd64.deb` | Sí | Sí | x86_64 |
+| 6 | **Servirla tú** | `…_web.zip` en tu propio HTTPS | No | No | Cualquiera |
+
+Las vías 1, 2, 3 y 6 son **la misma aplicación**: la web instalable. Las vías 2 y 3 la empaquetan dentro de un contenedor Android (TWA), así que una corrección publicada llega a todas a la vez. Las vías 4 y 5 son la versión nativa de Linux, con backend en Rust.
+
+Todas mantienen las mismas garantías: nunca sobrescriben un archivo y no eliminan nada de forma permanente.
+
+Antes de instalar cualquier archivo descargado, comprueba su checksum:
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS
+```
 
 ---
 
@@ -75,11 +88,64 @@ Para recuperar algo: pulsa `Ctrl+H` para mostrar los elementos ocultos, entra en
 
 ---
 
-## 2. Paquete `.deb` en Crostini (avanzado)
+## 2. APK: la aplicación en el lanzador de Android
+
+ChromeOS ejecuta aplicaciones Android. El release publica un `.apk` que empaqueta esta misma aplicación web en un contenedor Android (TWA), así que es la misma aplicación con otro envoltorio.
+
+### 2.1 Qué hace falta
+
+| Requisito | Dónde |
+| --- | --- |
+| Linux (Crostini) activado | Configuración → *Desarrolladores* → *Entorno de desarrollo de Linux* |
+| Depuración por ADB | Configuración → *Desarrolladores* → *Desarrollar aplicaciones Android* → **Depuración por ADB** |
+
+Activar la depuración por ADB **reinicia el Chromebook**. Es un trámite de una sola vez; no borra nada y no hace falta modo desarrollador ni restablecer el equipo.
+
+### 2.2 Instalar
+
+Descarga el `.apk` del [release](https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest), muévelo a la carpeta **Archivos de Linux** y, en la Terminal:
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS
+adb connect arc
+adb install chromeos-file-explorer_0.2.0.apk
+```
+
+`arc` es el nombre del contenedor Android dentro de ChromeOS. La aplicación aparece en el lanzador junto al resto de apps Android.
+
+Desinstalar: clic derecho en el icono del lanzador → **Desinstalar**, o `adb uninstall io.github.vladimiracunadev_create.chromeosfileexplorer`.
+
+### 2.3 Por qué puede salir una barra de navegador
+
+El APK está firmado con un certificado propio. Para que Android lo reconozca como dueño del sitio y abra sin barra de direcciones, el dominio debe publicar la huella de ese certificado en `https://vladimiracunadev-create.github.io/.well-known/assetlinks.json`. Ese archivo está generado en [`android/assetlinks.json`](../android/assetlinks.json); hay que copiarlo al repositorio que sirve la **raíz** del dominio. Mientras no esté, la aplicación funciona igual, solo que muestra la barra.
+
+## 3. Google Play
+
+El release incluye el `.aab` (Android App Bundle) listo para subir a Play Console. Es la vía más cómoda para quien instale después: se busca en la Play Store del Chromebook y se instala, sin ADB, sin Linux y sin Terminal.
+
+Lo que hace falta, y que solo puede poner el dueño de la aplicación:
+
+- Cuenta de desarrollador de Google Play: 25 USD, pago único.
+- Ficha de tienda: capturas, descripción, política de privacidad y clasificación de contenido.
+- La revisión de Google, que suele tardar días.
+
+Al publicar, Google re-firma la aplicación con su propia clave: habrá que actualizar `assetlinks.json` con la huella que indique Play Console.
+
+## 4. AppImage: Linux sin instalar nada
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS
+chmod +x chromeos-file-explorer_0.2.0_amd64.AppImage
+./chromeos-file-explorer_0.2.0_amd64.AppImage
+```
+
+Un único archivo ejecutable, sin `apt`, sin dependencias que resolver y sin dejar rastro en el sistema: para borrarlo, borra el archivo. Requiere Crostini en x86_64. Es la versión nativa (Rust), así que ve `$HOME` y lo que ChromeOS comparta con Linux, no las carpetas concedidas desde Chrome.
+
+## 5. Paquete `.deb` en Crostini (avanzado)
 
 > **ChromeOS ya no instala paquetes `.deb` con doble clic.** Google retiró la instalación y desinstalación de aplicaciones Linux desde la interfaz al pasar a la nueva arquitectura *Baguette*; el comportamiento se observó en ChromeOS 145 y quedó formalmente obsoleto en la 147 ([novedades para desarrolladores de ChromeOS](https://developers.google.com/chromeos/app-development/develop/news)). Hay que instalar desde la **Terminal de Linux**. Si solo quieres usar el explorador, usa la vía 1.
 
-### 2.1 Requisitos
+### 5.1 Requisitos
 
 | Requisito | Valor | Cómo comprobarlo |
 | --- | --- | --- |
@@ -91,7 +157,7 @@ Para recuperar algo: pulsa `Ctrl+H` para mostrar los elementos ocultos, entra en
 
 Si tu contenedor es anterior a Debian 12, actualízalo siguiendo la documentación de Google; **no mezcles repositorios de Debian** en el mismo contenedor.
 
-### 2.2 Instalar
+### 5.2 Instalar
 
 ```bash
 cd ~/Downloads
@@ -105,7 +171,7 @@ sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb
 
 La aplicación queda en el lanzador de ChromeOS, dentro de **Aplicaciones de Linux**, con el nombre *ChromeOS File Explorer*.
 
-### 2.3 Desinstalar
+### 5.3 Desinstalar
 
 ```bash
 sudo apt remove chrome-os-file-explorer
@@ -115,7 +181,7 @@ El paquete Debian se llama `chrome-os-file-explorer` (lo deriva Tauri del nombre
 
 No se borran tus documentos. Las preferencias de la interfaz (tema, vista, favoritos) viven en el almacenamiento local de la ventana WebKit y desaparecen al eliminar el perfil de la aplicación.
 
-### 2.4 Compartir carpetas con Linux
+### 5.4 Compartir carpetas con Linux
 
 El contenedor solo ve lo que ChromeOS le comparte:
 
@@ -138,20 +204,24 @@ Ubicaciones que se detectan automáticamente, si existen:
 
 No ejecutes la aplicación como `root`: perderías la correspondencia de permisos y la papelera de `gio`.
 
-### 2.5 Problemas frecuentes
+### 5.5 Problemas frecuentes
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
-| «Ya no se admiten instaladores de paquete Debian» | ChromeOS 145+ retiró la instalación con doble clic | Instala desde la Terminal (2.2) o usa la vía 1 |
-| El panel lateral aparece vacío | ChromeOS no ha compartido ninguna carpeta | Paso 2.4 |
+| «Ya no se admiten instaladores de paquete Debian» | ChromeOS 145+ retiró la instalación con doble clic | Instala desde la Terminal (5.2) o usa la vía 1 |
+| El panel lateral aparece vacío | ChromeOS no ha compartido ninguna carpeta | Paso 5.4 |
 | `La papelera no está disponible en esta unidad` | La unidad (USB, red) no admite `gio trash` | Mueve el archivo a `$HOME` y bórralo desde ahí |
 | `dpkg: dependency problems` | Se usó `dpkg -i` en vez de `apt` | `sudo apt --fix-broken install` |
 
 ---
 
-## 3. Compilar desde el código fuente
+## 6. Servirla tú mismo
 
-### 3.1 Solo la aplicación web instalable
+El zip `chromeos-file-explorer_0.2.0_web.zip` contiene la aplicación web completa. Sírvelo por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros. Después se instala igual que en la vía 1.
+
+## 7. Compilar desde el código fuente
+
+### 7.1 Solo la aplicación web instalable
 
 Funciona en cualquier sistema operativo; no necesita Rust.
 
@@ -165,7 +235,7 @@ pnpm preview       # sírvelo en http://127.0.0.1:4173
 
 Para instalarla hay que servirla por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros.
 
-### 3.2 Dependencias para el paquete `.deb`
+### 7.2 Dependencias para el paquete `.deb`
 
 ```bash
 sudo apt update
@@ -174,7 +244,7 @@ sudo apt install -y build-essential curl file git pkg-config \
   librsvg2-dev libssl-dev libxdo-dev xdg-utils libglib2.0-bin unzip
 ```
 
-### 3.3 Cadenas de herramientas
+### 7.3 Cadenas de herramientas
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust; abre una terminal nueva después
@@ -183,7 +253,7 @@ corepack enable && corepack prepare pnpm@10 --activate           # o https://pnp
 rustc --version && node --version && pnpm --version
 ```
 
-### 3.4 Compilar el paquete
+### 7.4 Compilar el paquete
 
 ```bash
 bash scripts/build-chromeos.sh
@@ -199,12 +269,12 @@ Instálalo con `sudo apt install ./src-tauri/target/release/bundle/deb/*.deb`.
 
 La primera compilación descarga el índice de *crates* y necesita conexión a internet; la aplicación ya instalada no necesita internet para trabajar con archivos locales.
 
-### 3.5 Problemas frecuentes al compilar
+### 7.5 Problemas frecuentes al compilar
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
 | `Falta cargo. Consulta README.md` | Rust no está en el `PATH` | Abre una terminal nueva o `source ~/.cargo/env` |
-| `Faltan dependencias WebKitGTK/GTK` | Falta `libwebkit2gtk-4.1-dev` | Repite el paso 3.2 |
+| `Faltan dependencias WebKitGTK/GTK` | Falta `libwebkit2gtk-4.1-dev` | Repite el paso 7.2 |
 | La compilación se queda sin memoria | Demasiados trabajos en paralelo | `CARGO_BUILD_JOBS=1 bash scripts/build-chromeos.sh` |
 
 Más respuestas en [FAQ.md](FAQ.md).

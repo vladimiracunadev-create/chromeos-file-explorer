@@ -34,9 +34,27 @@ Nada por ahora. Lo previsto está en [docs/ROADMAP.md](docs/ROADMAP.md).
 - Los errores del navegador (carpeta desaparecida, permiso retirado, cuota, archivo en uso) se traducen a mensajes en español que explican qué hacer, en lugar del texto crudo de la excepción.
 - `.env.web` se versiona de forma explícita en `.gitignore`: sin él, la compilación de Pages no sabría qué backend usar.
 
+### Artefactos publicados
+
+Un Chromebook admite tres familias de aplicaciones —web, Android y Linux— y este release publica un instalador para cada una:
+
+| Archivo | Vía |
+| --- | --- |
+| *(ninguno: se instala desde Chrome)* | Aplicación web instalable, la vía recomendada |
+| `chromeos-file-explorer_0.2.0.apk` | Android, por ADB desde la Terminal |
+| `chromeos-file-explorer_0.2.0.aab` | Android, para publicar en Google Play |
+| `chromeos-file-explorer_0.2.0_amd64.AppImage` | Linux (Crostini), sin instalar nada |
+| `chromeos-file-explorer_0.2.0_amd64.deb` | Linux (Crostini), con `apt` |
+| `chromeos-file-explorer_0.2.0_web.zip` | Servir la aplicación web por tu cuenta |
+| `SHA256SUMS` | Checksums de todos los anteriores |
+
+El APK y el AAB empaquetan la misma aplicación web en un contenedor Android (TWA, proyecto en `android/`), así que no duplican código: una corrección publicada llega a las tres vías a la vez.
+
 ### Verificado
 
 - 33/33 comprobaciones del backend de ChromeOS contra un sistema de archivos real del navegador.
+- APK firmado y verificado con `apksigner verify`; paquete `io.github.vladimiracunadev_create.chromeosfileexplorer`, versión 0.2.0, minSdk 24. AAB verificado con `jarsigner -verify`.
+- Artefactos descargados de la release y comprobados contra `SHA256SUMS`; el `.deb` publicado declara `Version: 0.2.0`.
 - Pruebas unitarias de la lógica de presentación, comprobación de tipos y los tres builds, en local y en CI.
 - Pruebas de Rust y compilación del paquete `.deb` en CI.
 - Manifiesto e iconos de la aplicación instalable: JSON válido y dimensiones reales de los PNG.
@@ -44,6 +62,8 @@ Nada por ahora. Lo previsto está en [docs/ROADMAP.md](docs/ROADMAP.md).
 ### Pendiente
 
 - Instalación y uso reales en un Chromebook: permisos del selector, Google Drive, unidades USB, papelera, uso sin conexión y rendimiento. Plan en [docs/VALIDACION.md](docs/VALIDACION.md).
+- Instalación del APK en un Chromebook real por ADB.
+- `assetlinks.json` está generado con la huella del certificado, pero debe publicarse en la raíz del dominio (`https://vladimiracunadev-create.github.io/.well-known/assetlinks.json`) para que el APK abra sin barra de navegador. Mientras tanto la aplicación funciona igual.
 - El registro del service worker no se ha podido comprobar: el navegador embebido usado para las pruebas no permite registrar service workers (falla también con uno vacío). Sin él la aplicación funciona igual, solo pierde el uso sin conexión.
 
 ## [0.1.1] — 2026-12-07

@@ -103,12 +103,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      # El runner de GitHub ya trae el SDK de Android instalado.
       - name: Restaurar la clave de firma
         id: clave
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
+          if [ ! -d android ]; then
+            echo "Esta etiqueta es anterior al proyecto Android: se omite." >&2
+            echo "hay_clave=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "Sin ANDROID_KEYSTORE_BASE64: se omite el APK." >&2
             echo "hay_clave=no" >> "$GITHUB_OUTPUT"
