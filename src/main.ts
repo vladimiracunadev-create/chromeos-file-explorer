@@ -1,4 +1,4 @@
-import { call, isDemo } from './api.js';
+import { addLocation, call, isDemo, removeLocation, target, usesGrantedFolders } from './api.js';
 import { icon } from './icons.js';
 import { basename, breadcrumbs, formatSize, kindLabel, orderEntries, statusSummary } from './model.js';
 
@@ -121,7 +121,23 @@ function renderSidebar() {
     if (path === currentPath()) b.classList.add('current');
     return b;
   };
-  $('places').replaceChildren(...state.places.map((p) => place(p.name, p.path, 'folder')));
+  const places = state.places.map((p) => {
+    const b = place(p.name, p.path, 'folder');
+    if (usesGrantedFolders) {
+      b.oncontextmenu = (event) => {
+        event.preventDefault();
+        void revokeFolder(p.path);
+      };
+    }
+    return b;
+  });
+  if (usesGrantedFolders) {
+    const add = button('Agregar carpeta…', () => void grantFolder(), 'plus');
+    add.title = 'Elegir una carpeta de ChromeOS a la que dar acceso';
+    add.classList.add('grant');
+    places.push(add);
+  }
+  $('places').replaceChildren(...places);
   $('favorites').replaceChildren(
     ...(state.favorites.length
       ? state.favorites.map((p) => {
@@ -222,7 +238,20 @@ function renderFiles() {
   $('files').replaceChildren(fragment);
   const empty = $('empty');
   empty.hidden = fragment.childElementCount > 0 || entriesOf().length > 0;
-  empty.textContent = tab()?.results ? 'La búsqueda no encontró coincidencias.' : 'Esta carpeta está vacía.';
+  if (usesGrantedFolders && !state.places.length) {
+    empty.replaceChildren();
+    const title = document.createElement('p');
+    title.textContent = 'Todavía no has concedido ninguna carpeta.';
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = 'Elige «Mis archivos», «Descargas», una carpeta de Google Drive o una unidad USB. Puedes agregar varias y quitarlas cuando quieras.';
+    const action = button('Agregar carpeta…', () => void grantFolder(), 'plus');
+    action.className = 'primaryaction';
+    empty.append(title, hint, action);
+    empty.hidden = false;
+  } else {
+    empty.textContent = tab()?.results ? 'La búsqueda no encontró coincidencias.' : 'Esta carpeta está vacía.';
+  }
 }
 
 function render() {
@@ -242,6 +271,9 @@ function render() {
   if (tab().results) setNotice(`Resultados de «${tab().query}» en ${listing?.path} (${SEARCH_LIMITS}).`, 'search');
   else if (listing?.truncated) setNotice(`Listado limitado a ${MAX_ENTRIES.toLocaleString('es-CL')} elementos.`);
   else if (isDemo) setNotice('Modo demostración en el navegador: los datos son simulados y no se modifica ningún archivo.');
+  else if (usesGrantedFolders && !state.places.length) {
+    setNotice('Agrega una carpeta para empezar: se abrirá el selector de Archivos de ChromeOS y la aplicación solo verá lo que concedas.');
+  }
   else setNotice('');
 
   syncSelection();
@@ -339,7 +371,13 @@ function closeTab(i: number) {
 }
 
 function addTab() {
-  if (state.busy || !state.places.length) return;
+  if (state.busy) return;
+  if (!state.places.length) {
+    state.tabs.push({ history: [], index: -1, listing: null, query: '', results: null });
+    state.active = state.tabs.length - 1;
+    render();
+    return;
+  }
   state.tabs.push({ history: [], index: -1, listing: null, query: '', results: null });
   state.active = state.tabs.length - 1;
   void navigate(state.places[0].path);
@@ -366,6 +404,36 @@ function ask(title: string, description: string, initial?: string): Promise<stri
 }
 
 // ------------------------------------------------------------------- acciones
+
+async function grantFolder() {
+  if (state.busy) return;
+  try {
+    const place = await addLocation();
+    state.places = await call<Place[]>('locations');
+    await navigate(place.path);
+    renderSidebar();
+  } catch (error) {
+    report(error);
+  }
+}
+
+async function revokeFolder(path: string) {
+  if (state.busy) return;
+  if ((await ask('Quitar la carpeta', `${path}
+
+Se quita del panel lateral y la aplicación deja de verla. No se borra ningún archivo.`)) === null) return;
+  await removeLocation(path);
+  state.places = await call<Place[]>('locations');
+  state.favorites = state.favorites.filter((p) => !p.startsWith(path));
+  persist('favorites', state.favorites);
+  if (currentPath().startsWith(path)) {
+    tab().listing = null;
+    tab().history = [];
+    tab().index = -1;
+    if (state.places.length) await navigate(state.places[0].path);
+  }
+  render();
+}
 
 async function unpin(path: string) {
   if ((await ask('Quitar de Favoritos', path)) === null) return;
@@ -882,7 +950,18 @@ function demoOptions() {
   };
 }
 
+function registerServiceWorker() {
+  // Solo la aplicación web instalable necesita funcionar sin conexión.
+  if (target !== 'web' || !('serviceWorker' in navigator)) return;
+  addEventListener('load', () => {
+    void navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* sin service worker la aplicación sigue funcionando con conexión */
+    });
+  });
+}
+
 async function start() {
+  registerServiceWorker();
   state.favorites = restore<string[]>('favorites', []).filter((p) => typeof p === 'string');
   const sort = restore('sort', { key: 'name', direction: 1 });
   state.sort = sort.key;
@@ -894,11 +973,15 @@ async function start() {
   setView(demo.view ?? restore<View>('view', 'details'));
   try {
     state.places = await call<Place[]>('locations');
-    if (!state.places.length) {
-      throw 'No se detectaron ubicaciones accesibles. Comparte carpetas con Linux desde la aplicación Archivos de ChromeOS.';
-    }
     state.tabs.push({ history: [], index: -1, listing: null, query: '', results: null });
     state.active = 0;
+    if (!state.places.length) {
+      if (!usesGrantedFolders) {
+        throw 'No se detectaron ubicaciones accesibles. Comparte carpetas con Linux desde la aplicación Archivos de ChromeOS.';
+      }
+      render();
+      return;
+    }
     await navigate(demo.path ?? state.places[0].path);
     if (demo.details) {
       state.selected = new Set([sorted()[0]?.path].filter(Boolean) as string[]);

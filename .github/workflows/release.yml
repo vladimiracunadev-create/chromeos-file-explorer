@@ -36,6 +36,9 @@ jobs:
       - run: pnpm typecheck && pnpm test
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: pnpm tauri build --bundles deb
+      # La aplicacion web instalable es la via principal en ChromeOS: se publica
+      # tambien como zip para quien quiera servirla por su cuenta.
+      - run: pnpm build:web
       - name: Reunir artefactos y checksums
         env:
           # No usar GITHUB_REF_NAME: es una variable reservada y GitHub ignora el valor asignado.
@@ -46,8 +49,10 @@ jobs:
           for f in src-tauri/target/release/bundle/deb/*.deb; do
             cp "$f" "artefactos/chromeos-file-explorer_${RELEASE_TAG#v}_amd64.deb"
           done
+          apt-get install -y --no-install-recommends zip
+          ( cd dist && zip -qr "../artefactos/chromeos-file-explorer_${RELEASE_TAG#v}_web.zip" . )
           cd artefactos
-          sha256sum *.deb > SHA256SUMS
+          sha256sum *.deb *.zip > SHA256SUMS
           cat SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
@@ -72,6 +77,6 @@ jobs:
         run: |
           ls -l artefactos
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY"               --title "$TAG"               --notes "Consulta el registro de cambios en CHANGELOG.md. Verifica el paquete con: sha256sum --check --ignore-missing SHA256SUMS"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file .github/release-notes.md
           fi
           gh release upload "$TAG" artefactos/* --clobber --repo "$GITHUB_REPOSITORY"

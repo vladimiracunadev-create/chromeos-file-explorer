@@ -7,6 +7,45 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 Nada por ahora. Lo previsto está en [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## [0.2.0] — 2026-12-08
+
+**La aplicación ya funciona en un Chromebook sin activar Linux.** ChromeOS dejó de instalar paquetes `.deb` con doble clic a partir de la versión 145, así que la vía principal pasa a ser una aplicación instalable desde Chrome que trabaja sobre las carpetas que el usuario concede. El `.deb` sigue publicado para quien use Crostini desde la Terminal.
+
+### Añadido
+
+- Backend de archivos para ChromeOS sin Linux (`src/fsa.ts`) sobre la File System Access API: el usuario concede carpetas con el selector de Archivos de ChromeOS (Mis archivos, Descargas, Google Drive, unidades USB) y la aplicación lee y escribe de verdad sobre ellas. Expone la misma superficie de comandos que el backend Rust y mantiene las dos garantías del proyecto: nunca sobrescribe y no elimina de forma permanente.
+- Los permisos de carpeta se recuerdan entre sesiones (los *handles* se guardan en IndexedDB) y se pueden retirar con clic derecho sobre la carpeta en el panel lateral.
+- Papelera propia en esta vía: «Enviar a la papelera» mueve el elemento a `.Papelera`, dentro de la carpeta concedida, con sufijo numerado si el nombre ya está ocupado.
+- Botón **Agregar carpeta…** en el panel lateral y estado inicial explicativo cuando todavía no se ha concedido ninguna carpeta.
+- Aplicación instalable: manifiesto (`public/manifest.webmanifest`), iconos de 192, 512 y 512 *maskable*, y service worker (`public/sw.js`) para el uso sin conexión —red primero para el documento, caché primero para los recursos con huella—.
+- Banco de pruebas del nuevo backend (`pruebas/fsa.html`): 33 comprobaciones que lo ejecutan contra el sistema de archivos del navegador, la misma API, sin tocar archivos del equipo.
+
+### Cambiado
+
+- El objetivo de compilación se elige con `VITE_TARGET` (`web`, `tauri` o `demo`) en lugar de la antigua bandera `VITE_DEMO`. Cada backend se importa de forma dinámica, así que el paquete que se instala solo contiene el suyo.
+- GitHub Pages publica ahora la **aplicación real** (`pnpm build:web`), no la demostración con datos simulados. La demostración sigue disponible en local con `pnpm dev:demo` y se usa para las capturas.
+- Documentación reescrita con ChromeOS sin Linux como vía de instalación principal; el `.deb` pasa a ser la vía secundaria, con el aviso de que hay que instalarlo desde la Terminal.
+- `pnpm check` compila también el objetivo de demostración.
+
+### Corregido
+
+- Copiar o mover una carpeta **sobre sí misma** entraba en recursión infinita en el nuevo backend y llenaba el almacenamiento: ahora se rechaza, igual que copiarla dentro de sí misma. Lo detectó el banco de pruebas antes de publicar.
+- La copia recursiva toma la lista de hijos antes de crear el destino, para que una copia no pueda alimentarse de los archivos que ella misma está escribiendo.
+- Los errores del navegador (carpeta desaparecida, permiso retirado, cuota, archivo en uso) se traducen a mensajes en español que explican qué hacer, en lugar del texto crudo de la excepción.
+- `.env.web` se versiona de forma explícita en `.gitignore`: sin él, la compilación de Pages no sabría qué backend usar.
+
+### Verificado
+
+- 33/33 comprobaciones del backend de ChromeOS contra un sistema de archivos real del navegador.
+- Pruebas unitarias de la lógica de presentación, comprobación de tipos y los tres builds, en local y en CI.
+- Pruebas de Rust y compilación del paquete `.deb` en CI.
+- Manifiesto e iconos de la aplicación instalable: JSON válido y dimensiones reales de los PNG.
+
+### Pendiente
+
+- Instalación y uso reales en un Chromebook: permisos del selector, Google Drive, unidades USB, papelera, uso sin conexión y rendimiento. Plan en [docs/VALIDACION.md](docs/VALIDACION.md).
+- El registro del service worker no se ha podido comprobar: el navegador embebido usado para las pruebas no permite registrar service workers (falla también con uno vacío). Sin él la aplicación funciona igual, solo pierde el uso sin conexión.
+
 ## [0.1.1] — 2026-12-07
 
 Sin cambios en el comportamiento de la aplicación: dependencias al día, demostración publicada y correcciones en la cadena de publicación.
@@ -90,6 +129,7 @@ Primera versión pública. Explorador de archivos de escritorio para el contened
 
 - Validación en un Chromebook real: operaciones sobre archivos, papelera en unidades externas, USB, permisos, rendimiento y consumo. Plan en [docs/VALIDACION.md](docs/VALIDACION.md). No se publican cifras de rendimiento porque aún no se han medido.
 
-[No publicado]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.1...HEAD
+[No publicado]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/tag/v0.1.0

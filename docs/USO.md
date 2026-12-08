@@ -18,9 +18,21 @@ La disposición sigue la del Explorador de archivos de Windows 11, de arriba aba
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
+## Conceder carpetas (ChromeOS sin Linux)
+
+La aplicación arranca sin acceso a nada y solo ve lo que tú le des:
+
+1. **Agregar carpeta…** en el panel lateral —o el botón del centro la primera vez— abre el selector de **Archivos de ChromeOS**.
+2. Elige *Mis archivos*, *Descargas*, una carpeta de Google Drive, un USB o una tarjeta SD, y acepta el permiso de edición que pide Chrome.
+3. La carpeta aparece en **Acceso rápido** y ya se puede trabajar en ella.
+
+Puedes agregar tantas como quieras. Para **retirar** una, clic derecho sobre ella en el panel lateral: no se borra nada, solo se quita el acceso. Si Chrome vuelve a preguntar tras mucho tiempo, acepta de nuevo.
+
+En la versión `.deb` para Linux este paso no existe: el panel muestra `$HOME` y lo que ChromeOS haya compartido con Linux.
+
 ## Navegar
 
-- **Doble clic** sobre una carpeta entra; sobre un archivo lo abre con la aplicación Linux asociada (`xdg-open`).
+- **Doble clic** sobre una carpeta entra; sobre un archivo lo abre con la aplicación asociada (la de ChromeOS en la vía web, `xdg-open` en la vía Linux).
 - **Atrás / Adelante** recorren el historial de *esa* pestaña; **Subir** va a la carpeta contenedora.
 - La **ruta de navegación** es clicable segmento a segmento. Para escribir una ruta, haz clic en el espacio libre a su derecha o pulsa `Ctrl+L`; `Esc` cancela.
 - **Pestañas**: `Ctrl+T` abre una, `Ctrl+W` cierra la activa, cada una conserva su historial.

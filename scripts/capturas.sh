@@ -2,7 +2,7 @@
 # Genera las capturas de docs/img a partir del modo demostración.
 # Requisitos: la interfaz compilada y servida, y un navegador Chromium.
 #
-#   pnpm build && pnpm preview &
+#   pnpm build:demo && pnpm preview &
 #   bash scripts/capturas.sh
 #
 # Variables opcionales:

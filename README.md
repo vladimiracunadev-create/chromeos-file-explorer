@@ -2,16 +2,16 @@
 
 # ChromeOS File Explorer
 
-**Explorador de archivos de escritorio con interfaz al estilo Windows 11 para Chromebook con Linux (Crostini).**
+**Explorador de archivos con la forma de trabajar del Explorador de Windows 11, para Chromebook — sin Linux, sin instaladores y sin cuentas.**
 
 [![CI](https://github.com/vladimiracunadev-create/chromeos-file-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/vladimiracunadev-create/chromeos-file-explorer/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/vladimiracunadev-create/chromeos-file-explorer?include_prereleases&label=release)](https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Instalable](https://img.shields.io/badge/ChromeOS-instalable%20desde%20Chrome-4285F4?logo=googlechrome&logoColor=white)](https://vladimiracunadev-create.github.io/chromeos-file-explorer/)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://v2.tauri.app/)
 [![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![Plataforma](https://img.shields.io/badge/plataforma-ChromeOS%20%2F%20Debian%20x86__64-4285F4?logo=googlechrome&logoColor=white)](https://support.google.com/chromebook/answer/9145439)
 
-[**Probar la interfaz en el navegador**](https://vladimiracunadev-create.github.io/chromeos-file-explorer/) · [Instalación](#instalación) · [Uso](#uso) · [Atajos](#atajos-de-teclado) · [Comparativa](docs/COMPARATIVA.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Estado del proyecto](#estado-del-proyecto)
+[**Abrir e instalar la aplicación**](https://vladimiracunadev-create.github.io/chromeos-file-explorer/) · [Instalación](#instalación) · [Uso](#uso) · [Atajos](#atajos-de-teclado) · [Comparativa](docs/COMPARATIVA.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Estado del proyecto](#estado-del-proyecto)
 
 <img src="docs/img/explorador-claro.png" alt="Ventana del explorador en tema claro, con pestañas, barra de comandos, ruta de navegación y vista de detalles" width="900">
 
@@ -21,16 +21,19 @@
 
 ## Qué es
 
-Una aplicación de escritorio nativa (Tauri 2 + Rust) que corre **dentro del contenedor Linux de ChromeOS** y ofrece la forma de trabajar del Explorador de archivos de Windows 11: pestañas, barra de comandos, ruta de navegación con segmentos, panel de detalles, tres diseños de vista y menú contextual.
+Un explorador de archivos que se **instala en el Chromebook desde Chrome**, en un clic, y gestiona archivos de verdad: copiar, mover, cambiar de nombre, crear, buscar y enviar a la papelera, con la interfaz del Explorador de archivos de Windows 11 —pestañas, barra de comandos, ruta por segmentos, panel de detalles y tres diseños de vista—.
 
-**No reemplaza la aplicación Archivos de ChromeOS** ni accede a lo que ChromeOS no haya compartido con Linux. Funciona sin servidor, sin Docker, sin Electron y sin cuentas: todo ocurre en el equipo.
+No necesita el contenedor Linux de ChromeOS, ni Terminal, ni paquetes `.deb`. Tú decides qué carpetas ve: la aplicación abre el selector de **Archivos de ChromeOS** y solo accede a lo que concedas.
 
 | | |
 | --- | --- |
-| **Para quién** | Personas que usan un Chromebook con Linux activado y echan de menos un explorador de escritorio completo. |
-| **Qué ve** | `$HOME` del contenedor Linux y las carpetas que ChromeOS comparte en `/mnt/chromeos` o `/mnt/shared` (Descargas, Drive, unidades USB, según lo compartido). |
-| **Qué no hace** | No borra de forma permanente, no sobrescribe archivos, no copia enlaces simbólicos, no toca rutas fuera del espacio autorizado. |
-| **Tamaño** | Binario Tauri + `.deb`; sin runtime de Node ni Chromium empaquetado (usa WebKitGTK del sistema). |
+| **Para quién** | Cualquier Chromebook, con o sin Linux activado. |
+| **Cómo se instala** | Desde Chrome: *Instalar* en la barra de direcciones. Queda en el lanzador como una aplicación más. |
+| **Qué ve** | Las carpetas que concedes con el selector de ChromeOS: Mis archivos, Descargas, carpetas de Google Drive, unidades USB y tarjetas SD. Nada más. |
+| **Qué no hace** | No borra de forma permanente, no sobrescribe archivos, no sube nada a ningún servidor, no pide cuenta. |
+| **Sin conexión** | Una vez instalada funciona sin red: los archivos son locales. |
+
+> **Por qué esta vía y no un `.deb`.** Desde ChromeOS 145 el sistema ya no instala paquetes Debian con doble clic, y Google ha ido retirando esa ruta gráfica. El `.deb` sigue publicado para quien use Crostini desde la Terminal ([Opción B](#opción-b--paquete-deb-para-crostini-avanzado)), pero **la vía recomendada y soportada es la aplicación instalable desde Chrome**.
 
 ## Características
 
@@ -53,70 +56,75 @@ Una aplicación de escritorio nativa (Tauri 2 + Rust) que corre **dentro del con
 ### Operaciones de archivos
 - Crear carpetas y documentos de texto.
 - Copiar, mover y cambiar de nombre **sin sobrescribir nunca** un elemento existente.
-- Enviar a la papelera mediante `gio trash` (sin eliminación permanente desde la aplicación).
-- Abrir archivos con la aplicación Linux asociada (`xdg-open`).
+- Enviar a la papelera **sin eliminación permanente**: en ChromeOS el elemento se mueve a la carpeta `.Papelera` de la carpeta concedida, desde donde se puede recuperar con Archivos de ChromeOS; en Linux se usa `gio trash`.
+- Abrir archivos con la aplicación asociada de ChromeOS.
 - Búsqueda recursiva por nombre, con límites explícitos (máximo 1.000 coincidencias sobre 50.000 entradas examinadas).
 - Listado acotado a 10.000 elementos por carpeta, con aviso visible cuando se trunca.
 
 ### Seguridad por diseño
-- Todas las rutas se canonizan y se validan contra las raíces permitidas (`$HOME`, `/mnt/chromeos`, `/mnt/shared`).
-- Se rechaza operar sobre enlaces simbólicos, sobre las propias raíces y sobre nombres inválidos (`.`, `..`, con `/` o `\0`).
-- Copia con `create_new`: si el destino existe, la operación falla en lugar de sobrescribir.
-- Mover con `mv -nT`, verificando que el origen desapareció.
-- CSP restrictiva y superficie de permisos mínima en Tauri (`core:default`).
+- **Solo lo que concedes.** En ChromeOS el acceso lo otorga el propio sistema mediante el selector de Archivos; la aplicación no puede salir de esas carpetas y toda ruta se valida contra ellas antes de cada operación.
+- Los permisos se recuerdan entre sesiones (los *handles* se guardan en IndexedDB) y se pueden retirar en cualquier momento con clic derecho sobre la carpeta en el panel lateral.
+- Se rechazan los nombres inválidos (`.`, `..`, con `/`, `\` o `\0`) y copiar o mover una carpeta dentro de sí misma.
+- Toda escritura comprueba antes que el destino no existe: si existe, la operación falla en lugar de sobrescribir.
+- En la versión Linux (Tauri): rutas canonizadas contra `$HOME`, `/mnt/chromeos` y `/mnt/shared`, sin seguir enlaces simbólicos, copia con `create_new`, movimiento con `mv -nT`, CSP restrictiva y permisos mínimos (`core:default`).
+- No hay servidor, telemetría ni red: la aplicación no envía nada a ninguna parte.
 
 Detalle completo en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y [SECURITY.md](SECURITY.md).
 
 ## Instalación
 
-### Opción A — paquete `.deb` publicado (recomendada)
+### Opción A — en el Chromebook, sin Linux (recomendada)
 
-En la **Terminal de Linux** del Chromebook (x86_64, Debian 12 o superior):
+1. Abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> en **Chrome**.
+2. En la barra de direcciones pulsa el icono **Instalar** (o menú **⋮ → Transmitir, guardar y compartir → Instalar página como aplicación**).
+3. La aplicación queda en el **lanzador de ChromeOS** y se abre en su propia ventana, sin barra de navegador.
+4. Dentro, pulsa **Agregar carpeta…**: se abre el selector de Archivos de ChromeOS. Elige *Mis archivos*, *Descargas*, una carpeta de Drive o una unidad USB y acepta el permiso de edición.
+
+Puedes agregar varias carpetas y quitarlas con clic derecho en el panel lateral. No hace falta Terminal, ni Linux, ni permisos de administrador.
+
+Requisitos: ChromeOS 108 o superior (Chrome 86+ para la File System Access API). Pasos con detalle y solución de problemas en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
+
+### Opción B — paquete `.deb` para Crostini (avanzado)
+
+Para quien ya usa el contenedor Linux. **ChromeOS no instala `.deb` con doble clic**: hay que usar la Terminal de Linux (x86_64, Debian 12 o superior).
 
 ```bash
 cd ~/Downloads
-curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.1.1_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.2.0_amd64.deb
 curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-file-explorer_0.1.1_amd64.deb
+sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb
 ```
 
-La aplicación aparece en el lanzador de ChromeOS, dentro de la carpeta **Aplicaciones de Linux**, como *ChromeOS File Explorer*.
+Aparece en el lanzador dentro de **Aplicaciones de Linux**. Desinstalar: `sudo apt remove chrome-os-file-explorer` (ese es el nombre del paquete Debian).
 
-Desinstalar: `sudo apt remove chrome-os-file-explorer` (ese es el nombre del paquete Debian; el archivo descargado se llama `chromeos-file-explorer_0.1.1_amd64.deb`).
+Esta versión ve `$HOME` del contenedor y lo que ChromeOS comparta en `/mnt/chromeos` o `/mnt/shared` (**Archivos → clic derecho en la carpeta → Compartir con Linux**). No la ejecutes como `root`.
 
-> El `.deb` se compila en GitHub Actions sobre `debian:bookworm` con WebKitGTK 4.1, la misma base que usa Crostini. Verifica siempre el checksum antes de instalar.
-
-### Opción B — compilar desde el código fuente
-
-Requisitos y pasos completos en **[docs/INSTALACION.md](docs/INSTALACION.md)**. En resumen:
+### Opción C — compilar desde el código fuente
 
 ```bash
-sudo apt update
-sudo apt install -y build-essential curl file git pkg-config libwebkit2gtk-4.1-dev \
-  libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev \
-  xdg-utils libglib2.0-bin
-# Rust desde https://rustup.rs/ · Node.js 22 LTS · pnpm 10
 git clone https://github.com/vladimiracunadev-create/chromeos-file-explorer.git
 cd chromeos-file-explorer
-bash scripts/build-chromeos.sh
-sudo apt install ./src-tauri/target/release/bundle/deb/*.deb
+pnpm install
+pnpm build:web        # aplicación web instalable: queda en dist/
+pnpm tauri build      # paquete .deb (requiere Rust y WebKitGTK; solo Linux)
 ```
 
-### Compartir carpetas con Linux
-
-ChromeOS decide qué ve el contenedor. En **Archivos → clic derecho sobre la carpeta → Compartir con Linux**. Si una ubicación no aparece en el panel lateral, es porque ChromeOS no la ha compartido. No ejecutes la aplicación como `root`.
+Requisitos completos en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
 
 ## Uso
 
 | Tarea | Cómo |
 | --- | --- |
+| Conceder una carpeta | Botón **Agregar carpeta…** en el panel lateral |
+| Retirar una carpeta | Clic derecho sobre ella en el panel lateral |
 | Abrir una carpeta o un archivo | Doble clic, o `Enter` con el elemento seleccionado |
 | Escribir una ruta | Clic en el espacio libre de la barra de ruta, o `Ctrl+L` |
 | Buscar en la carpeta actual | Cuadro **Buscar** o `Ctrl+F`, y `Enter` |
 | Cambiar el diseño de la vista | Menú **Ver**, botones de la barra de estado o `Ctrl+1/2/3` |
 | Ordenar | Clic en la cabecera de columna o menú **Ordenar** |
 | Anclar una carpeta a Favoritos | Botón **Anclar**; para quitarla, clic derecho sobre el favorito |
+| Recuperar algo de la papelera | Carpeta `.Papelera` dentro de la carpeta concedida (`Ctrl+H` para verla) |
 | Ver propiedades | Botón **Detalles** o `Alt+Mayús+P` |
 
 Guía completa en **[docs/USO.md](docs/USO.md)**.
@@ -139,14 +147,14 @@ Guía completa en **[docs/USO.md](docs/USO.md)**.
 
 | | ChromeOS File Explorer | Archivos de ChromeOS | GNOME Files (Nautilus) | Thunar |
 | --- | --- | --- | --- | --- |
+| Funciona sin activar Linux | **Sí** | Sí | No | No |
 | Interfaz estilo Windows 11 | **Sí** | No | No | No |
 | Pestañas | **Sí** | Sí | Sí | Sí |
 | Ruta por segmentos | **Sí** | Sí | Sí | Sí |
 | Panel de detalles | **Sí** | Sí | Sí | No |
-| Ve las carpetas del contenedor Linux | **Sí** | Parcial | Sí | Sí |
 | Eliminación permanente | **No (por diseño)** | Sí | Sí | Sí |
 | Sobrescribe archivos al copiar | **Nunca** | Pregunta | Pregunta | Pregunta |
-| Dependencias de escritorio | WebKitGTK | — | GNOME | XFCE |
+| Alcance del acceso | Solo las carpetas concedidas | Todo el perfil | Todo `$HOME` | Todo `$HOME` |
 
 Análisis detallado y qué se tomó de cada herramienta en **[docs/COMPARATIVA.md](docs/COMPARATIVA.md)**.
 
@@ -154,30 +162,41 @@ Análisis detallado y qué se tomó de cada herramienta en **[docs/COMPARATIVA.m
 
 ```bash
 pnpm install
-pnpm dev:web      # interfaz en el navegador con datos simulados (modo demostración)
-pnpm tauri dev    # aplicación completa (requiere Rust y WebKitGTK; solo Linux)
-pnpm check        # typecheck + pruebas unitarias + build
+pnpm dev:web      # aplicación real en el navegador (carpetas concedidas)
+pnpm dev:demo     # interfaz con datos simulados, para capturas
+pnpm tauri dev    # versión Linux completa (requiere Rust y WebKitGTK)
+pnpm check        # typecheck + pruebas unitarias + los tres builds
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-> La aplicación instalada **nunca** usa datos simulados: el modo demostración se activa al compilar (`VITE_DEMO=1`) y el código de `src/demo.ts` no entra en el `.deb`.
+Tres backends con la misma superficie de comandos, elegidos **al compilar** con `VITE_TARGET`:
 
-El **modo demostración** usa un sistema de archivos en memoria (`src/demo.ts`) y nunca toca archivos reales; sirve para revisar la interfaz en cualquier sistema operativo y para generar las capturas de la documentación con `scripts/capturas.sh`. Está publicado en <https://vladimiracunadev-create.github.io/chromeos-file-explorer/>: se puede navegar, ordenar, buscar y cambiar de vista, pero los datos son simulados y las operaciones de escritura devuelven un aviso. Para gestionar archivos de verdad hay que instalar el `.deb` en el Chromebook.
+| `VITE_TARGET` | Backend | Dónde se usa |
+| --- | --- | --- |
+| `web` | `src/fsa.ts` — File System Access API | Aplicación instalable en ChromeOS, y GitHub Pages |
+| `tauri` | `src-tauri/src/main.rs` — Rust | Paquete `.deb` para Crostini |
+| `demo` | `src/demo.ts` — en memoria | Solo capturas y revisión de interfaz |
+
+> La aplicación que instalas **nunca** usa datos simulados: `src/demo.ts` solo entra en el build `demo` y no existe en los otros bundles.
+
+El backend de ChromeOS se prueba contra el sistema de archivos del navegador —la misma API, sin diálogos del sistema— abriendo `/pruebas/fsa.html` con `pnpm dev:web`: 33 comprobaciones de listado, creación, renombrado, copia, movimiento, papelera, búsqueda y rechazo de operaciones peligrosas.
 
 Estructura del proyecto, decisiones y flujo de datos: **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**.
 
 ## Estado del proyecto
 
-Versión **0.1.1**, publicada el 7 de diciembre de 2026. Se declara solo lo verificado:
+Versión **0.2.0**, publicada el 8 de diciembre de 2026. Se declara solo lo verificado:
 
 | Comprobación | Estado |
 | --- | --- |
+| Backend de ChromeOS (`src/fsa.ts`) contra un sistema de archivos real del navegador | ✅ 33/33 en `pruebas/fsa.html` |
 | Pruebas unitarias de la lógica de presentación (`node --test`) | ✅ en CI y en local |
-| Comprobación de tipos (`tsc --noEmit`) y build de la interfaz | ✅ en CI y en local |
+| Comprobación de tipos (`tsc --noEmit`) y builds `web`, `demo` y Tauri | ✅ en CI y en local |
 | Pruebas Rust (`cargo test`: nombres inválidos, no sobrescritura) | ✅ en CI |
 | Compilación del `.deb` sobre `debian:bookworm` | ✅ en CI |
-| Revisión visual de la interfaz | ✅ en modo demostración (capturas de este README) |
-| Uso real en un Chromebook: operaciones sobre archivos, papelera, USB, rendimiento | ⏳ **pendiente** |
+| Manifiesto e iconos de la aplicación instalable | ✅ validados (192, 512 y *maskable* 512) |
+| Registro del service worker (uso sin conexión) | ⚠️ no verificable en el navegador embebido de pruebas; se comprueba en el Chromebook |
+| Instalación y uso real en un Chromebook: permisos, Drive, USB, rendimiento | ⏳ **pendiente** |
 
 No uses la aplicación sobre archivos críticos antes de validarla con archivos de prueba. Las transferencias de varios elementos pueden quedar parcialmente completadas ante un error: la aplicación lo avisa, pero conviene revisar origen y destino. El plan de aceptación está en [docs/VALIDACION.md](docs/VALIDACION.md) y la evolución prevista en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -187,8 +206,9 @@ Las incidencias y los *pull requests* son bienvenidos: lee [CONTRIBUTING.md](CON
 
 ## Referencias
 
+- [File System Access API](https://developer.mozilla.org/es/docs/Web/API/File_System_API) · [Aplicaciones web instalables en ChromeOS](https://support.google.com/chromebook/answer/9658361)
 - [Tauri 2 — Prerrequisitos](https://v2.tauri.app/start/prerequisites/) · [Distribución Debian](https://v2.tauri.app/distribute/debian/)
-- [Configurar Linux en ChromeOS](https://support.google.com/chromebook/answer/9145439) · [Desarrollo en ChromeOS](https://developers.google.com/chromeos/app-development/develop/setup)
+- [Configurar Linux en ChromeOS](https://support.google.com/chromebook/answer/9145439)
 
 ## Licencia
 

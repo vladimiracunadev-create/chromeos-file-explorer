@@ -1,28 +1,55 @@
 # Preguntas frecuentes
 
-**¿Sustituye a la aplicación Archivos de ChromeOS?**
-No. Es una aplicación Linux que corre dentro del contenedor Crostini y solo ve `$HOME` y las carpetas que ChromeOS comparte con Linux. Archivos de ChromeOS sigue siendo necesaria para Android, Play Store y para compartir carpetas.
+## Instalación en ChromeOS
 
-**¿Por qué no veo mi carpeta de Descargas de ChromeOS, Drive o el USB?**
-Porque ChromeOS no los ha compartido con Linux. En **Archivos**, clic derecho sobre la carpeta o la unidad → **Compartir con Linux**. Después pulsa `F5` en el explorador.
+**Descargué el `.deb` y ChromeOS me dice que ya no se admiten instaladores de paquetes Debian.**
+Correcto: desde ChromeOS 145 el sistema no instala paquetes `.deb` con doble clic. Usa la **aplicación instalable desde Chrome**, que no necesita Linux: abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> y pulsa **Instalar** en la barra de direcciones. Si prefieres el `.deb` y ya tienes Crostini, instálalo desde la Terminal con `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb`.
 
-**¿Funciona en un Chromebook ARM?**
-El objetivo inicial es `x86_64` con Debian 12 y WebKitGTK 4.1. En ARM debería compilar desde el código fuente, pero no está verificado y no se publica paquete.
+**¿Necesito activar Linux?**
+No. La vía recomendada funciona en un Chromebook sin Linux, sin Terminal y sin permisos de administrador.
+
+**¿Es una página web o una aplicación?**
+Las dos cosas. Es una aplicación web instalable: al instalarla queda en el lanzador de ChromeOS con su icono y se abre en su propia ventana, sin barra de navegador. El acceso a tus archivos lo concede el propio ChromeOS con su selector de Archivos.
+
+**¿Sube mis archivos a algún servidor?**
+No. No hay servidor, ni cuentas, ni telemetría. Los archivos se leen y se escriben en el equipo con la File System Access API del navegador; lo único que se descarga de internet es la propia aplicación.
 
 **¿Necesita internet?**
-No para trabajar con archivos locales. Sí la primera vez que compilas desde el código fuente (descarga de dependencias).
+No para trabajar con archivos locales. La primera vez sí, para instalarla.
 
-**¿Dónde guarda mis datos?**
-No guarda contenido de archivos en ningún sitio. Las preferencias (tema, vista, orden, elementos ocultos y favoritos) viven en el almacenamiento local de la ventana WebKit, dentro del perfil de la aplicación en el contenedor.
+**¿Sustituye a la aplicación Archivos de ChromeOS?**
+No. Archivos de ChromeOS sigue siendo necesaria para Android, Play Store, compartir carpetas con Linux y conceder el acceso inicial.
 
-**¿Envía algo a internet?**
-No. No hay telemetría, no hay cuentas y la política de seguridad de contenido de la ventana (`default-src 'self'`) impide cargar recursos remotos.
+**¿Funciona en un Chromebook ARM?**
+La aplicación instalable sí: no depende de la arquitectura. El paquete `.deb` solo se publica para `x86_64`.
+
+## Carpetas y permisos
+
+**¿Por qué no veo nada al abrirla?**
+Porque arranca sin acceso a nada. Pulsa **Agregar carpeta…** y elige una carpeta en el selector de ChromeOS.
+
+**¿Qué carpetas puedo conceder?**
+Mis archivos, Descargas, carpetas de Google Drive sincronizadas, unidades USB, tarjetas SD y las carpetas del contenedor Linux. Puedes conceder varias.
+
+**¿Cómo retiro el acceso a una carpeta?**
+Clic derecho sobre ella en el panel lateral. No se borra nada: solo se quita el acceso.
+
+**Me dice «Chrome retiró el permiso sobre…».**
+Chrome recuerda los permisos, pero los pierde si se limpian los datos del sitio o pasa mucho tiempo. Vuelve a agregar la carpeta.
+
+**Me dice «Ya no existe…».**
+La carpeta o el archivo se movió o se borró fuera de la aplicación. Pulsa `F5`.
+
+**¿Dónde guarda mis preferencias?**
+Tema, vista, orden, elementos ocultos y favoritos se guardan en el almacenamiento local del navegador. Los permisos de carpeta se guardan en IndexedDB. No se guarda contenido de archivos en ningún sitio.
+
+## Operaciones con archivos
 
 **¿Por qué no puedo eliminar un archivo de forma permanente?**
-Es una decisión de diseño de la versión 0.1: la aplicación solo envía a la papelera con `gio trash`. Para borrar definitivamente, usa la papelera del escritorio o `rm` en la Terminal.
+Es una decisión de diseño. **Enviar a la papelera** mueve el elemento a la carpeta `.Papelera` de la carpeta concedida (en la versión Linux usa `gio trash`). Para borrar definitivamente, usa Archivos de ChromeOS.
 
-**Me dice «La papelera no está disponible en esta unidad».**
-Algunas unidades (USB con sistemas de archivos sin soporte, montajes de red) no admiten `gio trash`. El archivo **no** se eliminó. Muévelo a `$HOME` y bórralo desde ahí, o usa la Terminal.
+**¿Cómo recupero algo de la papelera?**
+`Ctrl+H` para mostrar los elementos ocultos, entra en `.Papelera` y mueve el elemento de vuelta.
 
 **¿Por qué no me pregunta si quiero reemplazar al copiar?**
 Porque nunca sobrescribe. Si el destino ya existe, la operación falla con un mensaje. Cambia el nombre del origen o vacía el destino y repite.
@@ -34,7 +61,7 @@ Las transferencias son secuenciales y no son transaccionales: los elementos ante
 Todavía no. Usa cortar/copiar y pegar (`Ctrl+X` / `Ctrl+C` / `Ctrl+V`).
 
 **¿El portapapeles funciona con otras aplicaciones?**
-No. El portapapeles de archivos es interno a la aplicación. La integración con el portapapeles del escritorio está prevista para 0.2.
+No. El portapapeles de archivos es interno a la aplicación.
 
 **La carpeta tiene más de 10.000 elementos y la lista aparece cortada.**
 Es el límite de listado, y se avisa en la barra superior. Usa la búsqueda o entra a una subcarpeta más concreta.
@@ -42,11 +69,24 @@ Es el límite de listado, y se avisa en la barra superior. Usa la búsqueda o en
 **¿Cómo cambio el idioma?**
 La interfaz está en español. La internacionalización está prevista para 1.0.
 
-**¿Cómo veo la interfaz sin instalar nada en un Chromebook?**
-`pnpm install && pnpm dev:web` abre la interfaz en un navegador con un sistema de archivos simulado en memoria. No toca archivos reales y lo indica con un aviso permanente.
+## Versión Linux (`.deb`)
+
+**¿Por qué no veo mi carpeta de Descargas de ChromeOS, Drive o el USB?**
+Porque ChromeOS no los ha compartido con Linux. En **Archivos**, clic derecho sobre la carpeta o la unidad → **Compartir con Linux**. Después pulsa `F5`.
+
+**Me dice «La papelera no está disponible en esta unidad».**
+Algunas unidades (USB con sistemas de archivos sin soporte, montajes de red) no admiten `gio trash`. El archivo **no** se eliminó. Muévelo a `$HOME` y bórralo desde ahí.
 
 **¿Es seguro instalar el `.deb` de la página de *releases*?**
 Se compila en GitHub Actions a partir del código de este repositorio y se publica junto a `SHA256SUMS`. Verifica el checksum antes de instalar (`sha256sum --check --ignore-missing SHA256SUMS`). Si no coincide, no lo instales y abre una incidencia.
+
+## Desarrollo
+
+**¿Cómo veo la interfaz sin conceder carpetas reales?**
+`pnpm install && pnpm dev:demo` abre la interfaz con un sistema de archivos simulado en memoria. No toca archivos reales y lo indica con un aviso permanente. Ese código no entra en la aplicación que se instala.
+
+**¿Cómo pruebo el backend de ChromeOS sin un Chromebook?**
+`pnpm dev:web` y abre `/pruebas/fsa.html`: ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador, que usa la misma API. Son 33 comprobaciones y no toca ningún archivo del equipo.
 
 **¿Cómo reporto un fallo o una vulnerabilidad?**
 Fallos: en [Issues](https://github.com/vladimiracunadev-create/chromeos-file-explorer/issues), con la plantilla correspondiente. Seguridad: sigue [SECURITY.md](../SECURITY.md); no abras una incidencia pública.

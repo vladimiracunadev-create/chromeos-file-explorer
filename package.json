@@ -1,18 +1,20 @@
 {
   "name": "chromeos-file-explorer",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
-    "dev:web": "vite --mode demo --host 127.0.0.1 --port 5173",
+    "dev:web": "vite --mode web --host 127.0.0.1 --port 5173",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.js",
-    "check": "npm run typecheck && npm run test && npm run build",
+    "check": "npm run typecheck && npm run test && npm run build && npm run build:web && npm run build:demo",
     "tauri": "tauri",
-    "build:demo": "vite build --mode demo"
+    "build:demo": "vite build --mode demo",
+    "dev:demo": "vite --mode demo --host 127.0.0.1 --port 5174",
+    "build:web": "vite build --mode web"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",
@@ -22,6 +24,6 @@
   "dependencies": {
     "@tauri-apps/api": "^2.0.0"
   },
-  "description": "Explorador de archivos de escritorio con interfaz al estilo Windows 11 para Chromebook con Linux (Crostini).",
+  "description": "Explorador de archivos con interfaz al estilo Windows 11 para Chromebook: se instala desde Chrome y trabaja sobre las carpetas que concede ChromeOS, sin Linux.",
   "license": "MIT"
 }

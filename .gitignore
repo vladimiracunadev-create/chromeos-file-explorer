@@ -7,7 +7,9 @@ src-tauri/target/
 # Entorno local
 .env
 .env.*
-# El fichero de la compilación de demostración no lleva secretos: solo VITE_DEMO=1.
+# Estos dos no llevan secretos: solo eligen el backend al compilar
+# (VITE_TARGET). CI los necesita versionados.
 !.env.demo
+!.env.web
 .DS_Store
 Thumbs.db

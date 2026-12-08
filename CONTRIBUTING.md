@@ -12,18 +12,27 @@ Gracias por tu interés. Este proyecto es pequeño y tiene reglas explícitas: l
 
 ```bash
 pnpm install
-pnpm dev:web      # interfaz en el navegador con datos simulados (cualquier sistema operativo)
-pnpm tauri dev    # aplicación completa; requiere Linux con Rust y WebKitGTK 4.1
+pnpm dev:web      # aplicación real en el navegador: carpetas concedidas (cualquier sistema operativo)
+pnpm dev:demo     # interfaz con datos simulados, para capturas
+pnpm tauri dev    # versión Linux completa; requiere Rust y WebKitGTK 4.1
 ```
 
-El modo demostración se activa con `VITE_DEMO=1` al compilar, nunca en tiempo de ejecución: `pnpm build` (el build que empaqueta el `.deb`) deja fuera `src/demo.ts`. No introduzcas rutas que puedan servir datos simulados en la aplicación instalada.
+Hay tres backends con la misma superficie de comandos, elegidos **al compilar** con `VITE_TARGET` (`web` → `src/fsa.ts`, `tauri` → Rust, `demo` → `src/demo.ts`) y cargados con importación dinámica, de modo que cada paquete contiene solo el suyo. Nunca en tiempo de ejecución: **no introduzcas rutas que puedan servir datos simulados en la aplicación instalada.**
+
+Si tocas `src/fsa.ts`, ejecuta su banco de pruebas y añade un caso para lo que cambies:
+
+```bash
+pnpm dev:web      # y abre http://127.0.0.1:5173/pruebas/fsa.html
+```
+
+Ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador —la misma API que las carpetas concedidas, sin diálogos del sistema— y debe terminar en **33 correctas, 0 fallidas**. No toca ningún archivo del equipo. El selector de carpetas de ChromeOS no se puede automatizar: eso se comprueba a mano con [docs/VALIDACION.md](docs/VALIDACION.md).
 
 ## Antes de enviar
 
 Todo *pull request* debe pasar, en local:
 
 ```bash
-pnpm check                                      # typecheck + pruebas + build
+pnpm check                                      # typecheck + pruebas + los tres builds
 cargo test --manifest-path src-tauri/Cargo.toml # si tocaste Rust
 ```
 
@@ -64,7 +73,7 @@ La CI ejecuta lo mismo más la compilación del `.deb` sobre `debian:bookworm`.
 Se generan de forma reproducible desde el modo demostración:
 
 ```bash
-pnpm build && pnpm preview &
+pnpm build:demo && pnpm preview &
 bash scripts/capturas.sh
 ```
 

@@ -365,3 +365,18 @@ dialog input[hidden] { display: none; }
   #sidebar { display: none; }
   .searchbox { width: 40%; }
 }
+
+/* ---------- Carpetas concedidas (destino web / ChromeOS) ---------- */
+
+#sidebar button.grant { color: var(--accent); margin-top: 2px; }
+
+.empty p { margin: 0 0 6px; }
+.empty .hint { font-size: 13px; max-width: 46ch; margin: 0 auto 16px; }
+.empty .primaryaction {
+  margin: 0 auto;
+  padding: 9px 16px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: 6px;
+}
+.empty .primaryaction:hover { background: var(--accent); filter: brightness(1.08); }

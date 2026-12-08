@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pruebas del backend de archivos (ChromeOS)</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 900px; }
+    h1 { font-size: 18px; }
+    p.intro { color: #555; }
+    li { font-family: ui-monospace, Consolas, monospace; }
+    .ok { color: #0a7a2f; }
+    .fail { color: #b3261e; font-weight: 600; }
+    #resumen { font-weight: 600; margin-top: 16px; }
+  </style>
+</head>
+
+<body>
+  <h1>Pruebas del backend de archivos</h1>
+  <p class="intro">
+    Ejecuta <code>src/fsa.ts</code> —el backend que usa la aplicación en ChromeOS— contra el sistema de
+    archivos privado del navegador (OPFS), que expone la misma API que las carpetas concedidas con el
+    selector de ChromeOS. No toca ningún archivo del equipo.
+    Ábrela con <code>pnpm dev:web</code> en <code>/pruebas/fsa.html</code>.
+  </p>
+  <ul id="salida"></ul>
+  <div id="resumen">Ejecutando…</div>
+
+  <script type="module">
+    import { fsaInvoke } from '../src/fsa.ts';
+
+    const salida = document.getElementById('salida');
+    let ok = 0;
+    let fail = 0;
+
+    function registra(correcto, titulo, detalle = '') {
+      const li = document.createElement('li');
+      li.className = correcto ? 'ok' : 'fail';
+      li.textContent = `${correcto ? 'OK  ' : 'FALLA'} ${titulo}${detalle ? ' — ' + detalle : ''}`;
+      salida.append(li);
+      correcto ? ok++ : fail++;
+    }
+
+    const igual = (a, b, titulo) => registra(Object.is(a, b), titulo, Object.is(a, b) ? '' : `esperado ${b}, obtenido ${a}`);
+
+    async function falla(titulo, accion) {
+      try {
+        await accion();
+        registra(false, titulo, 'no lanzó error');
+      } catch (error) {
+        registra(true, titulo, String(error).slice(0, 70));
+      }
+    }
+
+    // --- preparar una raíz de prueba en OPFS y registrarla como carpeta concedida
+    const RAIZ = 'PruebaOPFS';
+    const opfs = await navigator.storage.getDirectory();
+    try { await opfs.removeEntry(RAIZ, { recursive: true }); } catch { /* no existía */ }
+    const raiz = await opfs.getDirectoryHandle(RAIZ, { create: true });
+
+    const escribe = async (dir, nombre, texto) => {
+      const h = await dir.getFileHandle(nombre, { create: true });
+      const w = await h.createWritable();
+      await w.write(texto);
+      await w.close();
+    };
+    await escribe(raiz, 'informe.txt', 'contenido original');
+    await escribe(raiz, 'notas.md', '# notas');
+    const sub = await raiz.getDirectoryHandle('Documentos', { create: true });
+    await escribe(sub, 'presupuesto.csv', 'a,b,c');
+    await escribe(raiz, '.oculto', 'x');
+
+    await new Promise((resolve, reject) => {
+      const abrir = indexedDB.open('chromeos-file-explorer', 1);
+      abrir.onupgradeneeded = () => abrir.result.createObjectStore('roots');
+      abrir.onsuccess = () => {
+        const t = abrir.result.transaction('roots', 'readwrite');
+        t.objectStore('roots').put(raiz, RAIZ);
+        t.oncomplete = () => resolve();
+        t.onerror = () => reject(t.error);
+      };
+      abrir.onerror = () => reject(abrir.error);
+    });
+
+    const base = `/${RAIZ}`;
+    const nombres = (lista) => lista.map((e) => e.name).sort().join(',');
+
+    // --- ubicaciones
+    const lugares = await fsaInvoke('locations', {});
+    registra(lugares.some((l) => l.path === base), 'locations incluye la carpeta concedida');
+
+    // --- listado y ocultos
+    let listado = await fsaInvoke('list_dir', { path: base, hidden: false });
+    igual(nombres(listado.entries), 'Documentos,informe.txt,notas.md', 'list_dir omite los ocultos');
+    igual(listado.parent, null, 'list_dir: la raíz concedida no tiene padre');
+    const conOcultos = await fsaInvoke('list_dir', { path: base, hidden: true });
+    registra(conOcultos.entries.some((e) => e.name === '.oculto'), 'list_dir muestra ocultos cuando se piden');
+    const archivo = listado.entries.find((e) => e.name === 'informe.txt');
+    igual(archivo.kind, 'file', 'list_dir distingue archivo de carpeta');
+    igual(archivo.size, 18, 'list_dir informa el tamaño real');
+    registra(archivo.modified > 1600000000, 'list_dir informa la fecha de modificación');
+
+    const dentro = await fsaInvoke('list_dir', { path: `${base}/Documentos`, hidden: false });
+    igual(dentro.parent, base, 'list_dir calcula la carpeta padre');
+
+    // --- crear
+    await fsaInvoke('new_folder', { path: base, name: 'Nueva carpeta' });
+    await fsaInvoke('new_file', { path: base, name: 'vacio.txt' });
+    listado = await fsaInvoke('list_dir', { path: base, hidden: false });
+    registra(listado.entries.some((e) => e.name === 'Nueva carpeta' && e.kind === 'folder'), 'new_folder crea la carpeta');
+    registra(listado.entries.some((e) => e.name === 'vacio.txt' && e.kind === 'file'), 'new_file crea el archivo');
+    await falla('new_folder rechaza un nombre existente', () => fsaInvoke('new_folder', { path: base, name: 'Documentos' }));
+    await falla('new_file rechaza un nombre inválido', () => fsaInvoke('new_file', { path: base, name: '../fuera.txt' }));
+    await falla('new_folder rechaza el nombre vacío', () => fsaInvoke('new_folder', { path: base, name: '   ' }));
+
+    // --- renombrar
+    await fsaInvoke('rename_item', { path: `${base}/notas.md`, name: 'notas-2026.md' });
+    listado = await fsaInvoke('list_dir', { path: base, hidden: false });
+    registra(listado.entries.some((e) => e.name === 'notas-2026.md'), 'rename_item cambia el nombre');
+    registra(!listado.entries.some((e) => e.name === 'notas.md'), 'rename_item no deja el nombre anterior');
+    await falla('rename_item rechaza pisar otro elemento',
+      () => fsaInvoke('rename_item', { path: `${base}/notas-2026.md`, name: 'informe.txt' }));
+
+    // --- copiar sin sobrescribir
+    await fsaInvoke('transfer', { paths: [`${base}/informe.txt`], destination: `${base}/Documentos`, cut: false });
+    const copia = await fsaInvoke('list_dir', { path: `${base}/Documentos`, hidden: false });
+    registra(copia.entries.some((e) => e.name === 'informe.txt'), 'transfer copia el archivo');
+    const original = await fsaInvoke('list_dir', { path: base, hidden: false });
+    registra(original.entries.some((e) => e.name === 'informe.txt'), 'transfer en modo copia conserva el origen');
+    const copiado = await (await (await raiz.getDirectoryHandle('Documentos')).getFileHandle('informe.txt')).getFile();
+    igual(await copiado.text(), 'contenido original', 'transfer copia el contenido íntegro');
+    await falla('transfer no sobrescribe un archivo existente',
+      () => fsaInvoke('transfer', { paths: [`${base}/informe.txt`], destination: `${base}/Documentos`, cut: false }));
+    await falla('transfer rechaza copiar una carpeta dentro de sí misma',
+      () => fsaInvoke('transfer', { paths: [`${base}/Documentos`], destination: `${base}/Documentos`, cut: false }));
+
+    // --- mover
+    await fsaInvoke('transfer', { paths: [`${base}/vacio.txt`], destination: `${base}/Nueva carpeta`, cut: true });
+    const movido = await fsaInvoke('list_dir', { path: `${base}/Nueva carpeta`, hidden: false });
+    registra(movido.entries.some((e) => e.name === 'vacio.txt'), 'transfer con cut deja el archivo en el destino');
+    const tras = await fsaInvoke('list_dir', { path: base, hidden: false });
+    registra(!tras.entries.some((e) => e.name === 'vacio.txt'), 'transfer con cut quita el archivo del origen');
+
+    // --- copiar carpetas completas
+    await fsaInvoke('transfer', { paths: [`${base}/Documentos`], destination: `${base}/Nueva carpeta`, cut: false });
+    const arbol = await fsaInvoke('list_dir', { path: `${base}/Nueva carpeta/Documentos`, hidden: false });
+    igual(nombres(arbol.entries), 'informe.txt,presupuesto.csv', 'transfer copia la carpeta con su contenido');
+
+    // --- papelera, nunca borrado permanente
+    await fsaInvoke('trash_item', { path: `${base}/informe.txt` });
+    const papelera = await fsaInvoke('list_dir', { path: `${base}/.Papelera`, hidden: true });
+    registra(papelera.entries.some((e) => e.name === 'informe.txt'), 'trash_item conserva el elemento en .Papelera');
+    const raizTrasPapelera = await fsaInvoke('list_dir', { path: base, hidden: false });
+    registra(!raizTrasPapelera.entries.some((e) => e.name === 'informe.txt'), 'trash_item lo quita de la carpeta');
+
+    // --- búsqueda recursiva
+    const encontrados = await fsaInvoke('search', { path: base, query: 'presupuesto', hidden: false });
+    registra(encontrados.length >= 1 && encontrados.every((e) => e.name.toLowerCase().includes('presupuesto')),
+      'search encuentra en subcarpetas');
+    igual((await fsaInvoke('search', { path: base, query: '   ', hidden: false })).length, 0,
+      'search vacía no devuelve resultados');
+
+    // --- propiedades
+    const props = await fsaInvoke('properties', { path: `${base}/Documentos/presupuesto.csv` });
+    igual(props.name, 'presupuesto.csv', 'properties devuelve el nombre');
+    igual(props.size, 5, 'properties devuelve el tamaño');
+
+    // --- rutas fuera de lo concedido
+    await falla('rechaza una carpeta no concedida', () => fsaInvoke('list_dir', { path: '/OtraRaiz', hidden: false }));
+    await falla('rechaza una ruta inexistente', () => fsaInvoke('list_dir', { path: `${base}/no-existe`, hidden: false }));
+
+    // --- la carpeta concedida desaparece por fuera de la aplicación
+    await opfs.removeEntry(RAIZ, { recursive: true });
+    try {
+      await fsaInvoke('list_dir', { path: base, hidden: false });
+      registra(false, 'avisa en español que la carpeta concedida ya no existe', 'no lanzó error');
+    } catch (error) {
+      registra(typeof error === 'string' && error.includes('Ya no existe'),
+        'avisa en español que la carpeta concedida ya no existe', String(error).slice(0, 60));
+    }
+
+    // --- limpieza: no dejar la raíz de prueba registrada
+    await new Promise((resolve) => {
+      const abrir = indexedDB.open('chromeos-file-explorer', 1);
+      abrir.onsuccess = () => {
+        const t = abrir.result.transaction('roots', 'readwrite');
+        t.objectStore('roots').delete(RAIZ);
+        t.oncomplete = () => resolve();
+        t.onerror = () => resolve();
+      };
+      abrir.onerror = () => resolve();
+    });
+
+    const resumen = document.getElementById('resumen');
+    resumen.textContent = `RESULTADO: ${ok} correctas, ${fail} fallidas.`;
+    resumen.className = fail ? 'fail' : 'ok';
+  </script>
+</body>
+
+</html>

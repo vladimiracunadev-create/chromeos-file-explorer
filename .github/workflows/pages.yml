@@ -9,7 +9,8 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'vite.config.ts'
-      - '.env.demo'
+      - '.env.web'
+      - 'public/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -24,7 +25,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Publicar la demostración
+    name: Publicar la aplicación web
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -37,8 +38,9 @@ jobs:
       - run: npm install -g pnpm@10
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm typecheck && pnpm test
-      # Compilación de demostración: datos simulados, nunca el build que empaqueta el .deb.
-      - run: pnpm build:demo
+      # Aplicación real: trabaja sobre las carpetas que el usuario concede en
+      # ChromeOS. Nunca el build de demostración con datos simulados.
+      - run: pnpm build:web
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
