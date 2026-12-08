@@ -219,9 +219,21 @@ No ejecutes la aplicación como `root`: perderías la correspondencia de permiso
 
 El zip `chromeos-file-explorer_0.2.0_web.zip` contiene la aplicación web completa. Sírvelo por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros. Después se instala igual que en la vía 1.
 
-## 7. Compilar desde el código fuente
+## 7. Vías que no existen, y por qué
 
-### 7.1 Solo la aplicación web instalable
+Para que la lista esté completa, esto es lo que un Chromebook **no** admite para esta aplicación:
+
+| Formato | Por qué no |
+| --- | --- |
+| **Extensión de Chrome** (`.crx`) | Una extensión no obtiene acceso de lectura y escritura a Mis archivos, Drive o un USB. Ese acceso solo lo concede la File System Access API, que es lo que usa la vía 1. |
+| **Chrome App empaquetada** | Google retiró las Chrome Apps; ya no se instalan ni en ChromeOS. |
+| **Instalador `.exe` o `.msi`** | Son de Windows. Un Chromebook no los ejecuta. |
+| **Flatpak o Snap** | Crostini no los trae configurados y no aportan nada sobre el `.deb` o el AppImage. |
+| **`.deb` o AppImage para ARM** | Solo se publica `x86_64`. En un Chromebook ARM, usa la vía 1, 2 o 3: funcionan en cualquier arquitectura. |
+
+## 8. Compilar desde el código fuente
+
+### 8.1 Solo la aplicación web instalable
 
 Funciona en cualquier sistema operativo; no necesita Rust.
 
@@ -235,7 +247,7 @@ pnpm preview       # sírvelo en http://127.0.0.1:4173
 
 Para instalarla hay que servirla por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros.
 
-### 7.2 Dependencias para el paquete `.deb`
+### 8.2 Dependencias para el paquete `.deb`
 
 ```bash
 sudo apt update
@@ -244,7 +256,7 @@ sudo apt install -y build-essential curl file git pkg-config \
   librsvg2-dev libssl-dev libxdo-dev xdg-utils libglib2.0-bin unzip
 ```
 
-### 7.3 Cadenas de herramientas
+### 8.3 Cadenas de herramientas
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust; abre una terminal nueva después
@@ -253,7 +265,7 @@ corepack enable && corepack prepare pnpm@10 --activate           # o https://pnp
 rustc --version && node --version && pnpm --version
 ```
 
-### 7.4 Compilar el paquete
+### 8.4 Compilar el paquete
 
 ```bash
 bash scripts/build-chromeos.sh
@@ -269,12 +281,12 @@ Instálalo con `sudo apt install ./src-tauri/target/release/bundle/deb/*.deb`.
 
 La primera compilación descarga el índice de *crates* y necesita conexión a internet; la aplicación ya instalada no necesita internet para trabajar con archivos locales.
 
-### 7.5 Problemas frecuentes al compilar
+### 8.5 Problemas frecuentes al compilar
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
 | `Falta cargo. Consulta README.md` | Rust no está en el `PATH` | Abre una terminal nueva o `source ~/.cargo/env` |
-| `Faltan dependencias WebKitGTK/GTK` | Falta `libwebkit2gtk-4.1-dev` | Repite el paso 7.2 |
+| `Faltan dependencias WebKitGTK/GTK` | Falta `libwebkit2gtk-4.1-dev` | Repite el paso 8.2 |
 | La compilación se queda sin memoria | Demasiados trabajos en paralelo | `CARGO_BUILD_JOBS=1 bash scripts/build-chromeos.sh` |
 
 Más respuestas en [FAQ.md](FAQ.md).
