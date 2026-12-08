@@ -16,8 +16,9 @@ Hay tres vías. La **1** es la recomendada y la única que no necesita Linux.
 
 | Requisito | Valor | Cómo comprobarlo |
 | --- | --- | --- |
-| ChromeOS | 108 o superior | Configuración → *Acerca de ChromeOS* |
-| Navegador | Chrome 86 o superior (File System Access API) | `chrome://version` |
+| Navegador | **Chrome 86 o superior** —la versión que estrenó la File System Access API— | `chrome://version` |
+| ChromeOS | Cualquiera que lleve ese Chrome; mantenlo actualizado | Configuración → *Acerca de ChromeOS* |
+| Firefox, Safari | No sirven: no admiten esta API | — |
 | Espacio libre | Unos pocos MB | La aplicación no copia tus archivos |
 
 No hace falta activar Linux, ni Terminal, ni permisos de administrador. Tampoco hay cuenta ni registro.
@@ -65,7 +66,7 @@ Para recuperar algo: pulsa `Ctrl+H` para mostrar los elementos ocultos, entra en
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
 | No aparece el icono **Instalar** | No es Chrome, o la página no cargó completa | Usa Chrome y recarga; revisa que la URL sea `https://` |
-| «Tu navegador no admite…» | Chrome anterior a 86, o un navegador sin la API | Actualiza ChromeOS |
+| «Este navegador no permite abrir carpetas locales» | Chrome anterior a 86, u otro navegador | Actualiza ChromeOS, o abre la aplicación en Chrome |
 | El selector no muestra Google Drive | Drive no está sincronizado en Archivos | Ábrelo primero en Archivos de ChromeOS |
 | «Chrome retiró el permiso sobre…» | Se limpiaron los datos del sitio | Vuelve a agregar la carpeta |
 | «Ya no existe…» | La carpeta se movió o se borró fuera de la aplicación | `F5` para actualizar y agrégala de nuevo |
@@ -76,7 +77,7 @@ Para recuperar algo: pulsa `Ctrl+H` para mostrar los elementos ocultos, entra en
 
 ## 2. Paquete `.deb` en Crostini (avanzado)
 
-> **ChromeOS ya no instala paquetes `.deb` con doble clic.** Desde ChromeOS 145 esa ruta gráfica se retiró, así que hay que instalar desde la **Terminal de Linux**. Si solo quieres usar el explorador, usa la vía 1.
+> **ChromeOS ya no instala paquetes `.deb` con doble clic.** Google retiró la instalación y desinstalación de aplicaciones Linux desde la interfaz al pasar a la nueva arquitectura *Baguette*; el comportamiento se observó en ChromeOS 145 y quedó formalmente obsoleto en la 147 ([novedades para desarrolladores de ChromeOS](https://developers.google.com/chromeos/app-development/develop/news)). Hay que instalar desde la **Terminal de Linux**. Si solo quieres usar el explorador, usa la vía 1.
 
 ### 2.1 Requisitos
 

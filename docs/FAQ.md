@@ -3,7 +3,7 @@
 ## Instalación en ChromeOS
 
 **Descargué el `.deb` y ChromeOS me dice que ya no se admiten instaladores de paquetes Debian.**
-Correcto: desde ChromeOS 145 el sistema no instala paquetes `.deb` con doble clic. Usa la **aplicación instalable desde Chrome**, que no necesita Linux: abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> y pulsa **Instalar** en la barra de direcciones. Si prefieres el `.deb` y ya tienes Crostini, instálalo desde la Terminal con `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb`.
+Correcto: Google retiró la instalación de aplicaciones Linux desde la interfaz al pasar a la arquitectura *Baguette* —observado en ChromeOS 145 y formalmente obsoleto en la 147—, así que el doble clic ya no instala nada. Usa la **aplicación instalable desde Chrome**, que no necesita Linux: abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> y pulsa **Instalar** en la barra de direcciones. Si prefieres el `.deb` y ya tienes Crostini, instálalo desde la Terminal con `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb`.
 
 **¿Necesito activar Linux?**
 No. La vía recomendada funciona en un Chromebook sin Linux, sin Terminal y sin permisos de administrador.

@@ -82,7 +82,7 @@ Detalle completo en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y [SECURITY.md]
 
 Puedes agregar varias carpetas y quitarlas con clic derecho en el panel lateral. No hace falta Terminal, ni Linux, ni permisos de administrador.
 
-Requisitos: ChromeOS 108 o superior (Chrome 86+ para la File System Access API). Pasos con detalle y solución de problemas en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
+Requisitos: **Chrome 86 o superior** —la versión que estrenó la File System Access API—, es decir cualquier ChromeOS actualizado. Firefox y Safari no admiten esta API. Pasos con detalle y solución de problemas en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
 
 ### Opción B — paquete `.deb` para Crostini (avanzado)
 
