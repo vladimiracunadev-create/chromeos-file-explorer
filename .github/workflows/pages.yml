@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # listar los artefactos del propio run
   pages: write
   id-token: write
 
@@ -45,5 +46,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # El artefacto tarda un instante en aparecer en la API: sin esta espera,
+      # deploy-pages consulta demasiado pronto y falla con "Found 0 artifact(s)".
+      - name: Esperar a que el artefacto sea visible en la API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for intento in $(seq 1 30); do
+            encontrados=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"               --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "$encontrados" -ge 1 ]; then
+              echo "Artefacto visible tras $intento intento(s)."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "El artefacto github-pages no apareció en la API tras 150 s." >&2
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
