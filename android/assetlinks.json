@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.vladimiracunadev_create.chromeosfileexplorer",
+      "sha256_cert_fingerprints": [
+        "76:8E:C9:22:DB:80:6E:9C:F8:BE:B9:E7:AC:F8:E7:F0:C7:95:10:E2:CD:BB:B6:E0:6F:D9:3A:CF:C9:53:7F:70"
+      ]
+    }
+  }
+]

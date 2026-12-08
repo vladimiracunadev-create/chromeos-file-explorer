@@ -35,7 +35,11 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm typecheck && pnpm test
       - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - run: pnpm tauri build --bundles deb
+      # AppImage ademas del .deb: se ejecuta sin instalar nada en Crostini.
+      # APPIMAGE_EXTRACT_AND_RUN evita necesitar FUSE dentro del contenedor.
+      - run: pnpm tauri build --bundles deb appimage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
       # La aplicacion web instalable es la via principal en ChromeOS: se publica
       # tambien como zip para quien quiera servirla por su cuenta.
       - run: pnpm build:web
@@ -49,10 +53,14 @@ jobs:
           for f in src-tauri/target/release/bundle/deb/*.deb; do
             cp "$f" "artefactos/chromeos-file-explorer_${RELEASE_TAG#v}_amd64.deb"
           done
+          for f in src-tauri/target/release/bundle/appimage/*.AppImage; do
+            [ -e "$f" ] || continue
+            cp "$f" "artefactos/chromeos-file-explorer_${RELEASE_TAG#v}_amd64.AppImage"
+          done
           apt-get install -y --no-install-recommends zip
           ( cd dist && zip -qr "../artefactos/chromeos-file-explorer_${RELEASE_TAG#v}_web.zip" . )
           cd artefactos
-          sha256sum *.deb *.zip > SHA256SUMS
+          ls | grep -v '^SHA256SUMS$' | xargs sha256sum > SHA256SUMS
           cat SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
@@ -80,3 +88,47 @@ jobs:
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file .github/release-notes.md
           fi
           gh release upload "$TAG" artefactos/* --clobber --repo "$GITHUB_REPOSITORY"
+
+  apk:
+    name: Compilar el APK y el AAB (Android)
+    runs-on: ubuntu-24.04
+    # Solo se ejecuta si el repositorio tiene la clave de firma configurada.
+    # Sin ella, el APK se compila en local (ver docs/INSTALACION.md).
+    if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Restaurar la clave de firma
+        id: clave
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Sin ANDROID_KEYSTORE_BASE64: se omite el APK." >&2
+            echo "hay_clave=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/keystore.jks
+          echo "hay_clave=si" >> "$GITHUB_OUTPUT"
+      - name: Compilar
+        if: steps.clave.outputs.hay_clave == 'si'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Publicar en la release
+        if: steps.clave.outputs.hay_clave == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk "chromeos-file-explorer_${TAG#v}.apk"
+          cp android/app/build/outputs/bundle/release/*.aab "chromeos-file-explorer_${TAG#v}.aab"
+          gh release upload "$TAG" chromeos-file-explorer_*.apk chromeos-file-explorer_*.aab --clobber --repo "$GITHUB_REPOSITORY"

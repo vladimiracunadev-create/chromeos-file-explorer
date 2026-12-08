@@ -13,3 +13,15 @@ src-tauri/target/
 !.env.web
 .DS_Store
 Thumbs.db
+
+# Proyecto Android (TWA): se versiona la fuente, no lo compilado
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+*.keystore
+*.jks
+*.apk
+*.aab
+*.AppImage
