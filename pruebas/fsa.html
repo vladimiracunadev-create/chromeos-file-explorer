@@ -165,6 +165,38 @@
     igual(props.name, 'presupuesto.csv', 'properties devuelve el nombre');
     igual(props.size, 5, 'properties devuelve el tamaño');
 
+    // --- carpetas grandes: primero los nombres, después tamaños y fechas
+    const grande = await raiz.getDirectoryHandle('Grande', { create: true });
+    for (let i = 0; i < 220; i++) await escribe(grande, `f-${i}.txt`, 'x'.repeat(i + 1));
+    const aviso = new Promise((r) => addEventListener('explorer:listing-updated', (e) => r(e.detail.path), { once: true }));
+    const listadoGrande = await fsaInvoke('list_dir', { path: `${base}/Grande`, hidden: false });
+    igual(listadoGrande.entries.length, 220, 'list_dir entrega todas las entradas de una carpeta grande');
+    registra(listadoGrande.entries.every((e) => e.size === -1),
+      'carpeta grande: el tamaño se muestra como desconocido, nunca como 0 B');
+    igual(await aviso, `${base}/Grande`, 'avisa con un evento cuando termina de completar los datos');
+    const completado = listadoGrande.entries.find((e) => e.name === 'f-9.txt');
+    igual(completado.size, 10, 'los tamaños se completan sobre las mismas entradas ya entregadas');
+    registra(completado.modified > 1600000000, 'las fechas se completan sobre las mismas entradas ya entregadas');
+    const buscados = await fsaInvoke('search', { path: `${base}/Grande`, query: 'f-9.txt', hidden: false });
+    igual(buscados[0]?.size, 10, 'search devuelve el tamaño de cada resultado');
+
+    // --- una operación múltiple dice cuánto quedó hecho si falla a la mitad
+    await escribe(raiz, 'uno.txt', '1');
+    await escribe(raiz, 'dos.txt', '2');
+    const destino = await raiz.getDirectoryHandle('Destino', { create: true });
+    await escribe(destino, 'dos.txt', 'ya estaba');
+    try {
+      await fsaInvoke('transfer', { paths: [`${base}/uno.txt`, `${base}/dos.txt`], destination: `${base}/Destino`, cut: false });
+      registra(false, 'transfer avisa de cuántos elementos se completaron', 'no lanzó error');
+    } catch (error) {
+      registra(String(error).includes('Se completaron 1 de 2'),
+        'transfer avisa de cuántos elementos se completaron', String(error).slice(0, 80));
+    }
+    const enDestino = await fsaInvoke('list_dir', { path: `${base}/Destino`, hidden: false });
+    registra(enDestino.entries.some((e) => e.name === 'uno.txt'), 'transfer parcial conserva lo que ya había copiado');
+    igual(await (await (await destino.getFileHandle('dos.txt')).getFile()).text(), 'ya estaba',
+      'transfer parcial no pisa el archivo que ya existía');
+
     // --- rutas fuera de lo concedido
     await falla('rechaza una carpeta no concedida', () => fsaInvoke('list_dir', { path: '/OtraRaiz', hidden: false }));
     await falla('rechaza una ruta inexistente', () => fsaInvoke('list_dir', { path: `${base}/no-existe`, hidden: false }));

@@ -6,7 +6,9 @@ import {
   dirname,
   formatSize,
   kindLabel,
+  nextIndex,
   orderEntries,
+  pathRange,
   statusSummary,
 } from '../src/model.js';
 
@@ -80,4 +82,34 @@ test('statusSummary resume elementos, selección y tamaño', () => {
   assert.equal(statusSummary(1, 0, 0), '1 elemento');
   assert.equal(statusSummary(12, 1, 0), '12 elementos  ·  1 seleccionado');
   assert.equal(statusSummary(12, 3, 2048), '12 elementos  ·  3 seleccionados  ·  2.0 KB');
+});
+
+test('nextIndex no se sale de la lista', () => {
+  assert.equal(nextIndex(10, 0, -1), 0, 'arriba en el primero se queda');
+  assert.equal(nextIndex(10, 9, 1), 9, 'abajo en el ultimo se queda');
+  assert.equal(nextIndex(10, 3, 1), 4);
+  assert.equal(nextIndex(10, 3, -2), 1);
+  assert.equal(nextIndex(10, 2, 'first'), 0);
+  assert.equal(nextIndex(10, 2, 'last'), 9);
+  assert.equal(nextIndex(10, 0, 25), 9, 'Av Pag se detiene al final');
+  assert.equal(nextIndex(0, -1, 1), -1, 'una carpeta vacia no tiene cursor');
+});
+
+test('nextIndex empieza por el primero cuando no hay cursor', () => {
+  assert.equal(nextIndex(5, -1, 1), 0);
+  assert.equal(nextIndex(5, -1, -1), 0);
+  assert.equal(nextIndex(5, -1, 'last'), 4);
+});
+
+test('pathRange selecciona de ancla a destino en los dos sentidos', () => {
+  const rutas = ['/a', '/b', '/c', '/d'];
+  assert.deepEqual(pathRange(rutas, '/b', '/d'), ['/b', '/c', '/d']);
+  assert.deepEqual(pathRange(rutas, '/d', '/b'), ['/b', '/c', '/d']);
+  assert.deepEqual(pathRange(rutas, '/c', '/c'), ['/c']);
+});
+
+test('pathRange no cambia la seleccion si el ancla ya no existe', () => {
+  const rutas = ['/a', '/b'];
+  assert.deepEqual(pathRange(rutas, '/borrado', '/b'), []);
+  assert.deepEqual(pathRange(rutas, '/a', '/borrado'), []);
 });

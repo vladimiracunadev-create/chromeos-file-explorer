@@ -59,6 +59,31 @@ export function orderEntries(entries, key = 'name', direction = 1) {
   });
 }
 
+/**
+ * Indice al que lleva un movimiento del cursor de teclado dentro de una lista.
+ * `step` es un desplazamiento (flechas, Re Pag, Av Pag) o 'first' / 'last'
+ * (Inicio y Fin). Nunca se sale de la lista.
+ */
+export function nextIndex(count, at, step) {
+  if (count <= 0) return -1;
+  if (step === 'first') return 0;
+  if (step === 'last') return count - 1;
+  if (at < 0) return 0;
+  return Math.max(0, Math.min(count - 1, at + step));
+}
+
+/**
+ * Rutas que quedan seleccionadas al extender con Mayus desde el ancla hasta el
+ * destino, en cualquiera de los dos sentidos y con ambos extremos incluidos.
+ * Si alguno ya no esta en la lista, no se cambia la seleccion.
+ */
+export function pathRange(paths, anchor, target) {
+  const a = paths.indexOf(anchor);
+  const b = paths.indexOf(target);
+  if (a < 0 || b < 0) return [];
+  return a <= b ? paths.slice(a, b + 1) : paths.slice(b, a + 1);
+}
+
 /** Resumen de la barra de estado: «N elementos · M seleccionados · T». */
 export function statusSummary(total, selectedCount, selectedBytes) {
   const parts = [`${total} ${total === 1 ? 'elemento' : 'elementos'}`];

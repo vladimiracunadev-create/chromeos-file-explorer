@@ -219,7 +219,7 @@ Tres backends con la misma superficie de comandos, elegidos **al compilar** con 
 
 > La aplicación que instalas **nunca** usa datos simulados: `src/demo.ts` solo entra en el build `demo` y no existe en los otros bundles.
 
-El backend de ChromeOS se prueba contra el sistema de archivos del navegador —la misma API, sin diálogos del sistema— abriendo `/pruebas/fsa.html` con `pnpm dev:web`: 33 comprobaciones de listado, creación, renombrado, copia, movimiento, papelera, búsqueda y rechazo de operaciones peligrosas.
+El backend de ChromeOS se prueba contra el sistema de archivos del navegador —la misma API, sin diálogos del sistema— abriendo `/pruebas/fsa.html` con `pnpm dev:web`: 42 comprobaciones de listado, creación, renombrado, copia, movimiento, papelera, búsqueda y rechazo de operaciones peligrosas.
 
 Estructura del proyecto, decisiones y flujo de datos: **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**.
 
@@ -229,14 +229,16 @@ Versión **0.2.0**, publicada el 8 de diciembre de 2026. Se declara solo lo veri
 
 | Comprobación | Estado |
 | --- | --- |
-| Backend de ChromeOS (`src/fsa.ts`) contra un sistema de archivos real del navegador | ✅ 33/33 en `pruebas/fsa.html` |
+| Backend de ChromeOS (`src/fsa.ts`) contra un sistema de archivos real del navegador | ✅ 42/42 en `pruebas/fsa.html` |
 | Pruebas unitarias de la lógica de presentación (`node --test`) | ✅ en CI y en local |
 | Comprobación de tipos (`tsc --noEmit`) y builds `web`, `demo` y Tauri | ✅ en CI y en local |
 | Pruebas Rust (`cargo test`: nombres inválidos, no sobrescritura) | ✅ en CI |
 | Compilación del `.deb` sobre `debian:bookworm` | ✅ en CI |
 | Manifiesto e iconos de la aplicación instalable | ✅ validados (192, 512 y *maskable* 512) |
+| Interfaz sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: teclado completo, menú contextual, selección múltiple, crear, renombrar, copiar, papelera y reapertura de la sesión | ✅ en un navegador de escritorio |
+| Rendimiento con 3.000 archivos en una carpeta | ✅ medido: 2,3 s hasta ver la carpeta y 4,9 s hasta completar tamaños y fechas, en un equipo de escritorio |
 | Registro del service worker (uso sin conexión) | ⚠️ no verificable en el navegador embebido de pruebas; se comprueba en el Chromebook |
-| Instalación y uso real en un Chromebook: permisos, Drive, USB, rendimiento | ⏳ **pendiente** |
+| Instalación y uso real en un Chromebook: permisos, Drive, USB, rendimiento y consumo | ⏳ **pendiente** |
 
 No uses la aplicación sobre archivos críticos antes de validarla con archivos de prueba. Las transferencias de varios elementos pueden quedar parcialmente completadas ante un error: la aplicación lo avisa, pero conviene revisar origen y destino. El plan de aceptación está en [docs/VALIDACION.md](docs/VALIDACION.md) y la evolución prevista en [docs/ROADMAP.md](docs/ROADMAP.md).
 

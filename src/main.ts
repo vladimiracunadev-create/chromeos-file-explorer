@@ -1,6 +1,6 @@
 import { addLocation, call, isDemo, removeLocation, target, usesGrantedFolders } from './api.js';
 import { icon } from './icons.js';
-import { basename, breadcrumbs, formatSize, kindLabel, orderEntries, statusSummary } from './model.js';
+import { basename, breadcrumbs, formatSize, kindLabel, nextIndex, orderEntries, pathRange, statusSummary } from './model.js';
 
 type Kind = 'folder' | 'file' | 'link' | 'other';
 type Entry = { name: string; path: string; kind: Kind; size: number; modified: number };
@@ -39,6 +39,11 @@ const state = {
   places: [] as Place[],
   favorites: [] as string[],
   selected: new Set<string>(),
+  // Cursor de teclado y ancla de seleccion, separados de «lo seleccionado»,
+  // igual que en el Explorador de Windows: Mayus extiende desde el ancla y
+  // las flechas se mueven desde la ultima fila activa, no desde la primera.
+  cursor: null as string | null,
+  anchor: null as string | null,
   clipboard: null as { paths: string[]; cut: boolean } | null,
   sort: 'name',
   direction: 1,
@@ -75,8 +80,10 @@ function span(value: string, className?: string) {
   return e;
 }
 
-const whenDate = (seconds: number) =>
-  seconds ? new Date(seconds * 1000).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+// Un unico formateador: crear uno por fila costaba 443 ms en una carpeta de
+// 3.000 archivos (medido), frente a 10 ms reutilizandolo.
+const dateFormat = new Intl.DateTimeFormat('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+const whenDate = (seconds: number) => (seconds ? dateFormat.format(new Date(seconds * 1000)) : '—');
 
 function setStatus(text: string) {
   $('status').textContent = text;
@@ -197,7 +204,8 @@ function renderFiles() {
   const fragment = document.createDocumentFragment();
   for (const entry of sorted()) {
     const row = document.createElement('div');
-    row.className = 'file row' + (state.selected.has(entry.path) ? ' selected' : '');
+    row.className =
+      'file row' + (state.selected.has(entry.path) ? ' selected' : '') + (state.cursor === entry.path ? ' cursor' : '');
     row.dataset.path = entry.path;
     row.dataset.kind = entry.kind;
     row.tabIndex = -1;
@@ -229,8 +237,10 @@ function renderFiles() {
       if (state.busy) return;
       if (!state.selected.has(entry.path)) {
         state.selected = new Set([entry.path]);
-        syncSelection();
+        state.anchor = entry.path;
       }
+      state.cursor = entry.path;
+      syncSelection();
       openMenu(contextItems(), event.clientX, event.clientY);
     };
     fragment.append(row);
@@ -284,11 +294,13 @@ function syncSelection() {
   const byPath = new Map(entriesOf().map((e) => [e.path, e]));
   for (const path of state.selected) {
     const entry = byPath.get(path);
-    if (entry?.kind === 'file') bytes += entry.size;
+    // size puede ser -1 mientras el destino web completa los datos de la carpeta.
+    if (entry?.kind === 'file' && entry.size > 0) bytes += entry.size;
   }
   for (const row of $('files').querySelectorAll<HTMLElement>('.file')) {
     const on = state.selected.has(row.dataset.path || '');
     row.classList.toggle('selected', on);
+    row.classList.toggle('cursor', state.cursor === row.dataset.path);
     row.setAttribute('aria-selected', String(on));
   }
   const clip = state.clipboard
@@ -300,8 +312,8 @@ function syncSelection() {
 
 // ----------------------------------------------------------------- navegación
 
-async function navigate(path: string, mode: 'new' | 'history' | 'refresh' = 'new', index?: number) {
-  if (state.busy || !path) return;
+async function navigate(path: string, mode: 'new' | 'history' | 'refresh' = 'new', index?: number): Promise<boolean> {
+  if (state.busy || !path) return false;
   state.busy = true;
   setStatus('Cargando…');
   try {
@@ -318,10 +330,16 @@ async function navigate(path: string, mode: 'new' | 'history' | 'refresh' = 'new
     current.query = '';
     current.results = null;
     state.selected.clear();
+    state.cursor = null;
+    state.anchor = null;
+    if (innerWidth <= 860) toggleSidebar(false);
     showAddressAsCrumbs();
+    saveSession();
     render();
+    return true;
   } catch (error) {
     report(error);
+    return false;
   } finally {
     state.busy = false;
   }
@@ -341,24 +359,98 @@ async function openEntry(entry: Entry) {
 function clickEntry(entry: Entry, event: MouseEvent) {
   if (state.busy) return;
   const list = sorted();
-  if (event.shiftKey && state.selected.size) {
-    const anchor = list.findIndex((e) => state.selected.has(e.path));
-    const target = list.findIndex((e) => e.path === entry.path);
-    const [from, to] = anchor < target ? [anchor, target] : [target, anchor];
-    state.selected = new Set(list.slice(from, to + 1).map((e) => e.path));
+  if (event.shiftKey && state.anchor) {
+    const rango = pathRange(list.map((e) => e.path), state.anchor, entry.path) as string[];
+    if (rango.length) state.selected = new Set(rango);
   } else if (event.ctrlKey || event.metaKey) {
     if (state.selected.has(entry.path)) state.selected.delete(entry.path);
     else state.selected.add(entry.path);
+    state.anchor = entry.path;
   } else {
     state.selected = new Set([entry.path]);
+    state.anchor = entry.path;
+  }
+  state.cursor = entry.path;
+  syncSelection();
+}
+
+/** Elementos por fila: 1 en la vista de detalles, varios en iconos y lista. */
+function columnCount() {
+  if (state.view === 'details') return 1;
+  const files = $('files');
+  const ancho = files.querySelector<HTMLElement>('.file')?.getBoundingClientRect().width || 0;
+  return ancho ? Math.max(1, Math.round(files.clientWidth / (ancho + 6))) : 1;
+}
+
+/** Elementos que avanza una pagina, para Re Pag y Av Pag. */
+function pageStep() {
+  const files = $('files');
+  const alto = files.querySelector<HTMLElement>('.file')?.getBoundingClientRect().height || 32;
+  return Math.max(1, Math.floor(files.clientHeight / alto) - 1) * columnCount();
+}
+
+/** Mueve el cursor de teclado; con Mayus extiende la seleccion desde el ancla. */
+function moveCursor(to: 'first' | 'last' | number, extend: boolean) {
+  const list = sorted();
+  if (!list.length) return;
+  const paths = list.map((e) => e.path);
+  const at = paths.indexOf(state.cursor ?? '');
+  const index = nextIndex(paths.length, at, to) as number;
+  const entry = list[index];
+  state.cursor = entry.path;
+  if (extend) {
+    if (!state.anchor || !paths.includes(state.anchor)) state.anchor = paths[at < 0 ? index : at];
+    const rango = pathRange(paths, state.anchor, entry.path) as string[];
+    if (rango.length) state.selected = new Set(rango);
+  } else {
+    state.selected = new Set([entry.path]);
+    state.anchor = entry.path;
   }
   syncSelection();
+  $('files')
+    .querySelector<HTMLElement>(`.file[data-path="${CSS.escape(entry.path)}"]`)
+    ?.scrollIntoView({ block: 'nearest' });
+}
+
+/** Abre el menu contextual sobre la fila activa (tecla Menu o Mayus+F10). */
+function menuAtCursor() {
+  const row = state.cursor
+    ? $('files').querySelector<HTMLElement>(`.file[data-path="${CSS.escape(state.cursor)}"]`)
+    : null;
+  const rect = (row ?? $('files')).getBoundingClientRect();
+  openMenu(contextItems(), rect.left + 24, rect.top + Math.min(rect.height, 28));
+}
+
+/**
+ * Panel de navegacion. En una ventana ancha se muestra u oculta de verdad y la
+ * preferencia se recuerda; en una estrecha se superpone al contenido, para que
+ * las carpetas concedidas y «Agregar carpeta…» nunca queden fuera de alcance.
+ */
+function toggleSidebar(show?: boolean) {
+  const narrow = innerWidth <= 860;
+  const current = narrow
+    ? document.body.classList.contains('sidebar-open')
+    : !document.body.classList.contains('nosidebar');
+  const on = show ?? !current;
+  if (narrow) {
+    document.body.classList.toggle('sidebar-open', on);
+  } else {
+    document.body.classList.toggle('nosidebar', !on);
+    persist('sidebar', on);
+  }
+  $('sidebartoggle').setAttribute('aria-expanded', String(on));
 }
 
 function selectTab(i: number) {
   if (state.busy) return;
   state.active = i;
   state.selected.clear();
+  state.cursor = null;
+  state.anchor = null;
+  saveSession();
+  // Las pestanas restauradas al abrir no cargan su carpeta hasta que se usan.
+  const item = state.tabs[i];
+  if (!item.listing && item.history[item.index]) return void navigate(item.history[item.index], 'history', item.index);
   render();
 }
 
@@ -367,6 +459,9 @@ function closeTab(i: number) {
   state.tabs.splice(i, 1);
   state.active = Math.max(0, Math.min(state.active - (i <= state.active ? 1 : 0), state.tabs.length - 1));
   state.selected.clear();
+  state.cursor = null;
+  state.anchor = null;
+  saveSession();
   render();
 }
 
@@ -381,6 +476,18 @@ function addTab() {
   state.tabs.push({ history: [], index: -1, listing: null, query: '', results: null });
   state.active = state.tabs.length - 1;
   void navigate(state.places[0].path);
+}
+
+/**
+ * Guarda que carpetas quedaron abiertas. En ChromeOS la ventana se cierra al
+ * apagar o al quedarse sin memoria, y volver siempre a la primera carpeta
+ * concedida obligaba a rehacer la navegacion a mano.
+ */
+function saveSession() {
+  persist('session', {
+    paths: state.tabs.map((t) => t.history[t.index] ?? '').filter(Boolean),
+    active: state.active,
+  });
 }
 
 // --------------------------------------------------------------- diálogo modal
@@ -596,7 +703,24 @@ function openMenu(items: MenuItem[], x: number, y: number) {
   menu.hidden = false;
   menu.style.left = `${Math.max(6, Math.min(x, innerWidth - menu.offsetWidth - 6))}px`;
   menu.style.top = `${Math.max(6, Math.min(y, innerHeight - menu.offsetHeight - 6))}px`;
-  menu.querySelector<HTMLElement>('button')?.focus();
+
+  // El menu se recorre con el teclado sin salirse de el.
+  const opciones = [...menu.querySelectorAll<HTMLButtonElement>('button')];
+  menu.onkeydown = (event) => {
+    const salto = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (salto === undefined && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const at = opciones.indexOf(document.activeElement as HTMLButtonElement);
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? opciones.length - 1
+          : (at + salto! + opciones.length) % opciones.length;
+    opciones[next]?.focus();
+  };
+  opciones[0]?.focus();
 }
 
 const contextItems = (): MenuItem[] => [
@@ -642,6 +766,11 @@ const viewItems = (): MenuItem[] => [
   'divider',
   { label: 'Elementos ocultos (Ctrl+H)', checked: state.hidden, run: toggleHidden },
   { label: 'Panel de detalles (Alt+Mayús+P)', checked: !$('details').hidden, run: toggleDetails },
+  {
+    label: 'Panel de navegación (Ctrl+B)',
+    checked: innerWidth <= 860 ? document.body.classList.contains('sidebar-open') : !document.body.classList.contains('nosidebar'),
+    run: () => toggleSidebar(),
+  },
 ];
 
 function setSort(key: string, direction: number) {
@@ -744,6 +873,8 @@ function wire() {
     toggle.append(b);
   }
 
+  $('sidebartoggle').append(icon('sidebar'));
+  $('sidebartoggle').onclick = () => toggleSidebar();
   $('addtab').onclick = addTab;
   $('theme').onclick = () => {
     const dark = !document.body.classList.contains('dark');
@@ -828,6 +959,28 @@ function wire() {
   });
 
   document.addEventListener('keydown', onKey);
+
+  // El destino web entrega primero los nombres y completa tamano y fecha
+  // despues; cuando termina, se vuelve a dibujar la carpeta que sigue abierta.
+  addEventListener('explorer:listing-updated', (event) => {
+    const detail = (event as CustomEvent<{ path: string }>).detail;
+    if (state.busy || !tab()?.listing || tab().results || detail?.path !== currentPath()) return;
+    renderFiles();
+    syncSelection();
+  });
+
+  // Al volver de suspender el Chromebook el listado puede estar obsoleto.
+  let oculto = 0;
+  addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') {
+      oculto = Date.now();
+      return;
+    }
+    if (!oculto || Date.now() - oculto < 30_000) return;
+    oculto = 0;
+    if (state.busy || dialog().open || !tab()?.listing || tab().results) return;
+    void navigate(currentPath(), 'refresh');
+  });
 }
 
 function onKey(event: KeyboardEvent) {
@@ -838,9 +991,14 @@ function onKey(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     $('menu').hidden = true;
     showAddressAsCrumbs();
+    if (innerWidth <= 860) toggleSidebar(false);
     state.selected.clear();
     syncSelection();
     return;
+  }
+  if (event.ctrlKey && key === 'b') {
+    event.preventDefault();
+    return toggleSidebar();
   }
   if ((event.ctrlKey && key === 'l') || event.key === 'F4') {
     event.preventDefault();
@@ -913,25 +1071,35 @@ function onKey(event: KeyboardEvent) {
     event.preventDefault();
     return $('up').click();
   }
+  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+    event.preventDefault();
+    if (state.selected.size) return menuAtCursor();
+    return;
+  }
   if (event.key === 'Enter') {
-    const entry = entriesOf().find((e) => state.selected.has(e.path));
+    const entry = sorted().find((e) => e.path === state.cursor) ?? entriesOf().find((e) => state.selected.has(e.path));
     if (entry) {
       event.preventDefault();
       void openEntry(entry);
     }
     return;
   }
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+
+  // Recorrido completo de la lista con el teclado, como en el Explorador:
+  // flechas, Inicio y Fin, Re Pag y Av Pag, y Mayus para extender.
+  const columnas = columnCount();
+  const pasos: Record<string, 'first' | 'last' | number> = {
+    ArrowDown: columnas,
+    ArrowUp: -columnas,
+    Home: 'first',
+    End: 'last',
+    PageDown: pageStep(),
+    PageUp: -pageStep(),
+    ...(columnas > 1 ? { ArrowRight: 1, ArrowLeft: -1 } : {}),
+  };
+  if (event.key in pasos) {
     event.preventDefault();
-    const list = sorted();
-    if (!list.length) return;
-    const at = list.findIndex((e) => state.selected.has(e.path));
-    const next = at < 0 ? 0 : Math.max(0, Math.min(list.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)));
-    state.selected = new Set([list[next].path]);
-    syncSelection();
-    $('files')
-      .querySelector<HTMLElement>(`.file[data-path="${CSS.escape(list[next].path)}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
+    moveCursor(pasos[event.key], event.shiftKey);
   }
 }
 
@@ -982,7 +1150,27 @@ async function start() {
       render();
       return;
     }
-    await navigate(demo.path ?? state.places[0].path);
+    if (restore<boolean>('sidebar', true) === false) document.body.classList.add('nosidebar');
+
+    // Se reabren las carpetas de la sesion anterior, descartando las que ya no
+    // pertenecen a ninguna ubicacion concedida.
+    const sesion = restore<{ paths: string[]; active: number }>('session', { paths: [], active: 0 });
+    const abiertas = isDemo
+      ? []
+      : (sesion.paths ?? []).filter(
+          (p) => typeof p === 'string' && state.places.some((place) => p === place.path || p.startsWith(place.path + '/')),
+        );
+    if (abiertas.length) {
+      state.tabs = abiertas.map((p) => ({ history: [p], index: 0, listing: null, query: '', results: null }));
+      state.active = Math.min(Math.max(0, Number(sesion.active) || 0), state.tabs.length - 1);
+    }
+
+    const destino = demo.path ?? tab().history[tab().index] ?? state.places[0].path;
+    const abierto = abiertas.length
+      ? await navigate(destino, 'history', tab().index)
+      : await navigate(destino);
+    // Si la carpeta guardada desaparecio, se vuelve a la primera concedida.
+    if (!abierto && destino !== state.places[0].path) await navigate(state.places[0].path);
     if (demo.details) {
       state.selected = new Set([sorted()[0]?.path].filter(Boolean) as string[]);
       syncSelection();

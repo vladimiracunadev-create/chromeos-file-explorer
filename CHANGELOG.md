@@ -5,7 +5,39 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
-Nada por ahora. Lo previsto está en [docs/ROADMAP.md](docs/ROADMAP.md).
+Mejoras de la aplicación en el Chromebook, sin cambiar la arquitectura ni las protecciones sobre los archivos. Nada de esto está publicado todavía como versión; lo previsto más adelante está en [docs/ROADMAP.md](docs/ROADMAP.md).
+
+### Añadido
+
+- Recorrido completo de la lista con el teclado: `Inicio`, `Fin`, `Re Pag`, `Av Pag`, flechas izquierda y derecha en las vistas de iconos y de lista, `Mayús` con cualquiera de ellas para extender la selección, y la tecla de menú (o `Mayús+F10`) para abrir el menú contextual. El propio menú se recorre con las flechas.
+- Cursor de teclado visible: el elemento activo se distingue del seleccionado, igual que en el Explorador de Windows.
+- Panel de navegación con `Ctrl+B` y desde **Ver → Panel de navegación**, con su botón en la barra de direcciones.
+- La aplicación reabre las pestañas y las carpetas que tenías abiertas; descarta las que ya no pertenecen a una ubicación concedida.
+- Al reanudar el Chromebook tras una suspensión larga, la carpeta abierta se actualiza sola.
+- `src/model.js` incorpora `nextIndex` y `pathRange`, la lógica de cursor y de rango, probadas con `node --test` (13 pruebas en total).
+- Nueve comprobaciones más en `pruebas/fsa.html` (42 en total): entrega en dos fases de una carpeta grande, tamaños y fechas completados sobre las mismas entradas, tamaño de los resultados de búsqueda y aviso de cuántos elementos quedaron hechos cuando una operación múltiple falla a la mitad.
+- [docs/INSTALACION.md](docs/INSTALACION.md) documenta cómo actualizar y desinstalar por cada una de las seis vías, y qué queda en el equipo después.
+
+### Cambiado
+
+- Las carpetas con muchos archivos se abren mucho antes: el listado entrega los nombres y completa tamaños y fechas en lotes y en segundo plano. Medido sobre 3.000 archivos: **2,3 s** hasta ver la carpeta frente a 6,6 s antes, y 4,9 s hasta tener todos los datos. Mientras falta el dato, el tamaño se muestra como «—», nunca como 0 B.
+- Dibujar 3.000 filas baja de 0,70 s a 0,28 s reutilizando un único formateador de fechas.
+- `Mayús` y clic extienden desde el último elemento marcado, y no desde el primero de la lista.
+- En una ventana estrecha el panel de navegación se superpone al contenido en lugar de desaparecer, y la columna «Tipo» cede antes que el nombre: ya no se pierde el acceso a las carpetas concedidas ni a **Agregar carpeta…**.
+- Una copia o un movimiento de varios elementos que falla a la mitad dice cuántos se completaron.
+
+### Corregido
+
+- El aviso vacío ocupaba una franja permanente bajo la barra de direcciones, y al editar la ruta con `Ctrl+L` la ruta por segmentos seguía visible encima del campo: `hidden` no llegaba a aplicarse sobre los elementos con `display` propio.
+
+### Verificado
+
+- 42/42 en `pruebas/fsa.html` y 13/13 en `pnpm test`; `pnpm check` en verde.
+- Interfaz y operaciones ejercitadas sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: crear, renombrar, copiar, pegar, papelera, selección con `Ctrl` y `Mayús`, recorrido con el teclado, menú contextual y reapertura de la sesión.
+
+### Pendiente
+
+- Todo lo anterior está probado en un navegador de escritorio, no en el Chromebook. El uso sin conexión sigue sin poder comprobarse en ese entorno. El plan sigue en [docs/VALIDACION.md](docs/VALIDACION.md).
 
 ## [0.2.0] — 2026-12-08
 

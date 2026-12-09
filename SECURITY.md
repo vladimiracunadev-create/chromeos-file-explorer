@@ -64,7 +64,7 @@ La aplicación tiene dos backends con el mismo contrato: el de ChromeOS (`src/fs
 
 Pruebas automatizadas de estas garantías:
 
-- Backend de ChromeOS: `pnpm dev:web` y abrir `/pruebas/fsa.html` — 33 comprobaciones contra un sistema de archivos real del navegador, incluidas las de rechazo.
+- Backend de ChromeOS: `pnpm dev:web` y abrir `/pruebas/fsa.html` — 42 comprobaciones contra un sistema de archivos real del navegador, incluidas las de rechazo.
 - Backend de Linux: `cargo test --manifest-path src-tauri/Cargo.toml`.
 
 ## Verificar lo que instalas

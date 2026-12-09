@@ -289,4 +289,29 @@ La primera compilación descarga el índice de *crates* y necesita conexión a i
 | `Faltan dependencias WebKitGTK/GTK` | Falta `libwebkit2gtk-4.1-dev` | Repite el paso 8.2 |
 | La compilación se queda sin memoria | Demasiados trabajos en paralelo | `CARGO_BUILD_JOBS=1 bash scripts/build-chromeos.sh` |
 
+---
+
+## 9. Actualizar y desinstalar
+
+Cada vía se actualiza y se quita por su cuenta. Nada de esto borra tus archivos: la aplicación nunca guarda nada propio dentro de las carpetas que le concediste, salvo la carpeta `.Papelera` que tú hayas usado.
+
+| Vía | Actualizar | Desinstalar |
+| --- | --- | --- |
+| 1. Desde Chrome | Sola. Cierra y vuelve a abrir la aplicación; si no cambia, abre su menú **⋮ → Recargar** o quita la caché del sitio en `chrome://settings/content/all` | Clic derecho en el icono del lanzador → **Desinstalar**, o `chrome://apps` → clic derecho → **Quitar de Chrome** |
+| 2. APK | Descarga el APK de la versión nueva y `adb install -r chromeos-file-explorer_X.Y.Z.apk` (el `-r` conserva los datos) | Mantén pulsado el icono → **Desinstalar**, o `adb uninstall io.github.vladimiracunadev_create.chromeosfileexplorer` |
+| 3. Google Play | La actualiza Play cuando publiques una versión nueva | Desde Play o desde el lanzador |
+| 4. AppImage | Borra el archivo antiguo y descarga el nuevo | Borra el archivo `.AppImage`; no deja nada instalado |
+| 5. Paquete `.deb` | `sudo apt install ./chromeos-file-explorer_X.Y.Z_amd64.deb` sobre la versión instalada | `sudo apt remove chromeos-file-explorer` |
+| 6. Servirla tú | Sustituye el contenido del zip en tu servidor | Quita los archivos del servidor y desinstala la aplicación como en la vía 1 |
+
+Qué queda en el equipo después de desinstalar, y cómo quitarlo:
+
+- **Permisos de carpetas y preferencias** (vías 1, 2, 3 y 6): viven en el almacenamiento del sitio en Chrome. Se borran desinstalando la aplicación o desde `chrome://settings/content/all`, buscando el dominio desde el que la instalaste.
+- **Carpeta `.Papelera`**: queda dentro de cada carpeta que concediste. Revísala antes de desinstalar si enviaste algo ahí; se ve con `Ctrl+H` en la aplicación o con la aplicación Archivos de ChromeOS activando **Mostrar archivos ocultos**.
+- **Vías 4 y 5**: no guardan permisos; el acceso dependía de las carpetas que compartiste con Linux, que se dejan de compartir desde **Archivos → clic derecho → Compartir con Linux**.
+
+Para saber qué versión tienes instalada, compara el número de la [última versión publicada](https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest) con el que aparece en [CHANGELOG.md](../CHANGELOG.md).
+
+---
+
 Más respuestas en [FAQ.md](FAQ.md).

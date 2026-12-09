@@ -25,7 +25,7 @@ Si tocas `src/fsa.ts`, ejecuta su banco de pruebas y añade un caso para lo que 
 pnpm dev:web      # y abre http://127.0.0.1:5173/pruebas/fsa.html
 ```
 
-Ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador —la misma API que las carpetas concedidas, sin diálogos del sistema— y debe terminar en **33 correctas, 0 fallidas**. No toca ningún archivo del equipo. El selector de carpetas de ChromeOS no se puede automatizar: eso se comprueba a mano con [docs/VALIDACION.md](docs/VALIDACION.md).
+Ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador —la misma API que las carpetas concedidas, sin diálogos del sistema— y debe terminar en **42 correctas, 0 fallidas**. No toca ningún archivo del equipo. El selector de carpetas de ChromeOS no se puede automatizar: eso se comprueba a mano con [docs/VALIDACION.md](docs/VALIDACION.md).
 
 ## Antes de enviar
 

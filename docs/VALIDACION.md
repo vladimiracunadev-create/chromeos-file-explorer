@@ -6,12 +6,15 @@ Este documento separa lo que **ya está verificado** de lo que **falta por proba
 
 | Comprobación | Cómo | Estado |
 | --- | --- | --- |
-| Backend de ChromeOS (`src/fsa.ts`): listado, ocultos, padre, tamaños y fechas, creación, renombrado, copia, movimiento, copia de árboles, papelera, búsqueda, propiedades, rutas inválidas, carpeta desaparecida, no sobrescritura y no copiar una carpeta dentro de sí misma | `pnpm dev:web` → `/pruebas/fsa.html`, contra el sistema de archivos del navegador | ✅ 33/33 |
-| Lógica de presentación (rutas, tamaños, orden, migas, resumen) | `pnpm test` | ✅ 9/9 |
+| Backend de ChromeOS (`src/fsa.ts`): listado, ocultos, padre, tamaños y fechas, creación, renombrado, copia, movimiento, copia de árboles, papelera, búsqueda, propiedades, rutas inválidas, carpeta desaparecida, no sobrescritura y no copiar una carpeta dentro de sí misma | `pnpm dev:web` → `/pruebas/fsa.html`, contra el sistema de archivos del navegador | ✅ 42/42 |
+| Lógica de presentación (rutas, tamaños, orden, migas, resumen) | `pnpm test` | ✅ 13/13 |
 | Tipos y los tres builds (`web`, `demo`, Tauri) | `pnpm check` | ✅ |
 | Backend Rust: nombres inválidos, no sobrescritura | `cargo test --manifest-path src-tauri/Cargo.toml` | ✅ |
 | Paquete `.deb` sobre `debian:bookworm` | CI | ✅ |
 | Manifiesto e iconos de la aplicación instalable (192, 512, *maskable* 512) | Validación del JSON y de las dimensiones reales de los PNG | ✅ |
+| Interfaz con archivos reales: listado, doble clic, menú contextual, selección con `Ctrl` y `Mayús`, recorrido con flechas, Inicio, Fin, Re Pag y Av Pag, `Ctrl+L`, panel de navegación en ventana estrecha, crear, renombrar, copiar, pegar y papelera | Navegador de escritorio con la compilación `web` sobre el sistema de archivos del navegador, a 1366 × 768, 820 × 620 y 640 × 560 | ✅ |
+| Rendimiento con 3.000 archivos en una carpeta | Misma compilación, medido con `performance.now()` | ✅ nombres a la vista en 2,3 s (antes 6,6 s); tamaños y fechas completados en 4,9 s en segundo plano; dibujar 3.000 filas, 0,28 s |
+| Sesión: reabrir la aplicación recupera las pestañas y sus carpetas | Recarga completa de la aplicación | ✅ |
 | Registro del service worker | — | ⚠️ El navegador embebido usado para las pruebas no permite registrar service workers (falla al descargar el script, también con uno vacío). Queda por comprobar en el Chromebook; sin él la aplicación funciona igual, solo pierde el uso sin conexión. |
 
 Lo de abajo **no se ha ejecutado todavía** en hardware real: es lo que falta para poder declarar la versión estable. Usa siempre una carpeta desechable. Anota el resultado real de cada punto, también cuando falle.
@@ -47,6 +50,14 @@ Entorno a registrar: modelo del Chromebook, versión de ChromeOS, versión de Ch
 - [ ] Tema claro y oscuro: contraste legible en la pantalla real del Chromebook.
 - [ ] Tras cerrar y volver a abrir se conservan tema, vista, orden, ocultos y favoritos.
 - [ ] Todos los atajos de [USO.md](USO.md) responden.
+- [ ] Recorrido completo con el teclado: flechas, `Inicio`, `Fin`, `Re Pag`, `Av Pag`, `Mayús` para extender, `Ctrl+A`, `Enter` para abrir y la tecla de menú (o `Mayús+F10`) para el menú contextual, también dentro del propio menú.
+- [ ] `Mayús` y clic extienden desde el último elemento marcado, igual que en el Explorador de Windows.
+- [ ] Mouse físico: doble clic abre; clic derecho abre el menú sobre el elemento correcto.
+- [ ] Ventana reducida a la mitad de la pantalla y a un tercio: no desaparece ningún control; el panel de navegación se abre con su botón o con `Ctrl+B` y se cierra al elegir una carpeta.
+- [ ] Escalado del sistema al 125 % y al 150 %: textos legibles y botones completos.
+- [ ] Maximizar, restaurar, minimizar y volver: la aplicación conserva carpeta, selección y vista.
+- [ ] Cerrar la aplicación y volver a abrirla: reaparecen las mismas pestañas y carpetas.
+- [ ] Suspender el Chromebook con la aplicación abierta y reanudar: la carpeta se actualiza sola y no aparece ningún error en inglés.
 - [ ] Nombres con espacios, tildes, emoji y nombres muy largos se muestran sin romper la disposición.
 
 ## 4. Operaciones
@@ -85,12 +96,16 @@ Registrar en una incidencia:
 
 | Dato | Valor |
 | --- | --- |
-| Modelo y versión de ChromeOS | |
+| Modelo exacto del equipo | |
+| Versión de ChromeOS y de Chrome | |
+| Resolución y escala de pantalla | |
+| Medio de instalación (Chrome, APK, Play, AppImage, `.deb`, propio servidor) | |
 | Distribución del contenedor y arquitectura | |
-| Vía usada (web instalable o `.deb`) | |
 | Versión de la aplicación o *commit* | |
 | Pruebas superadas / ejecutadas | |
 | Fallos encontrados | |
-| Tiempos y consumo medidos | |
+| Tiempos y consumo medidos (listado, copia, RAM y CPU) | |
+
+Para cada punto que falle, anota la operación exacta, lo que se esperaba, lo que ocurrió y el texto literal del error. Un punto no ejecutado se deja **PENDIENTE**: no se marca como superado.
 
 **No se declara estable** mientras queden puntos sin ejecutar, y **no se publican cifras de rendimiento** que nadie haya medido.

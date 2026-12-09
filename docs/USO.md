@@ -43,10 +43,17 @@ En la versión `.deb` para Linux este paso no existe: el panel muestra `$HOME` y
 | --- | --- |
 | Clic | Selecciona un elemento |
 | `Ctrl` + clic | Añade o quita de la selección |
-| `Mayús` + clic | Selecciona el rango desde el primer elemento seleccionado |
+| `Mayús` + clic | Selecciona el rango desde el último elemento marcado |
 | `Ctrl+A` | Selecciona todo lo visible |
-| `↑` / `↓` | Mueve la selección y desplaza la lista |
+| `↑` / `↓` | Mueve el cursor y desplaza la lista |
+| `←` / `→` | Mueve el cursor en las vistas de iconos y de lista |
+| `Inicio` / `Fin` | Primer o último elemento de la carpeta |
+| `Re Pag` / `Av Pag` | Avanza o retrocede una pantalla |
+| `Mayús` + cualquiera de las anteriores | Extiende la selección desde el ancla |
+| Tecla de menú o `Mayús+F10` | Menú contextual del elemento activo |
 | `Esc` | Limpia la selección |
+
+El elemento activo lleva un recuadro azul aunque no esté seleccionado: es el punto desde el que se mueven las flechas y desde el que `Mayús` extiende.
 
 La barra de estado muestra el total de elementos, cuántos hay seleccionados y la suma de tamaños de los archivos seleccionados.
 
@@ -56,8 +63,11 @@ La barra de estado muestra el total de elementos, cuántos hay seleccionados y l
 - **Ordenar**: clic en la cabecera de columna alterna ascendente/descendente; el menú **Ordenar** permite elegir criterio y dirección. Las carpetas siempre van primero y los nombres se comparan de forma natural (`2.txt` antes que `10.txt`).
 - **Elementos ocultos**: `Ctrl+H` o menú **Ver → Elementos ocultos**.
 - **Panel de detalles**: `Alt+Mayús+P` o el botón **Detalles**; muestra nombre, tipo, ruta, tamaño y fecha del elemento seleccionado.
+- **Panel de navegación**: `Ctrl+B` o menú **Ver → Panel de navegación**. En una ventana estrecha el panel se superpone al contenido en vez de desaparecer, y se cierra solo al elegir una carpeta; su botón aparece a la izquierda de la barra de direcciones.
 
-La vista, el orden, el tema, los ocultos y los favoritos se recuerdan entre sesiones.
+La vista, el orden, el tema, los ocultos, los favoritos y el panel de navegación se recuerdan entre sesiones. Al volver a abrir la aplicación reaparecen también las pestañas y las carpetas que tenías abiertas; las que ya no pertenezcan a una ubicación concedida se descartan.
+
+En una carpeta con muchos archivos los nombres aparecen de inmediato y el tamaño y la fecha se completan enseguida: mientras tanto se muestran como «—».
 
 ## Operaciones sobre archivos
 
@@ -104,6 +114,10 @@ Los favoritos se guardan en el almacenamiento local de la ventana, no en una bas
 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Vista de iconos / lista / detalles |
 | `Ctrl+H` | Elementos ocultos |
 | `Alt+Mayús+P` | Panel de detalles |
+| `Ctrl+B` | Panel de navegación |
+| `Inicio` / `Fin` / `Re Pag` / `Av Pag` | Recorrer la lista |
+| `Mayús` + flechas | Extender la selección |
+| Tecla de menú / `Mayús+F10` | Menú contextual |
 | `Ctrl+Mayús+N` | Nueva carpeta |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | Copiar / Cortar / Pegar |
 | `Ctrl+A` | Seleccionar todo |

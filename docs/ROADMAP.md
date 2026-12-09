@@ -4,7 +4,7 @@ Las fechas no se comprometen: el orden sí. Una función pasa a «hecho» solo c
 
 ## 0.2.x — Verificar la vía de ChromeOS sin Linux
 
-- [x] Backend sobre la File System Access API con la misma superficie de comandos y las mismas garantías (33 comprobaciones automatizadas).
+- [x] Backend sobre la File System Access API con la misma superficie de comandos y las mismas garantías (42 comprobaciones automatizadas).
 - [x] Aplicación instalable desde Chrome: manifiesto e iconos validados (192, 512 y *maskable* 512).
 - [ ] Uso sin conexión: el service worker está escrito, pero su registro no se ha podido comprobar fuera del Chromebook.
 - [ ] Instalar y usar en un Chromebook real: permisos, Google Drive, USB, papelera y uso sin conexión.

@@ -37,7 +37,10 @@ El objetivo de despliegue se elige **al compilar** con `VITE_TARGET`, y cada bac
 | **La validación de rutas vive en el backend, no en la interfaz** | La interfaz nunca decide qué es accesible: en Linux lo canoniza y valida Rust contra las raíces permitidas; en ChromeOS el propio navegador impide salir de las carpetas concedidas y `src/fsa.ts` resuelve cada ruta desde la raíz concedida. |
 | **Lógica pura en `src/model.js`** | Ordenación, formato de tamaños, migas de pan y resumen de estado se prueban con `node --test` sin DOM ni Tauri. |
 | **Iconos SVG propios** | Sin fuentes ni bibliotecas de iconos externas: menos dependencias y licencia limpia. |
-| **`localStorage` para preferencias** | Suficiente para tema, vista, orden, ocultos y favoritos. SQLite está previsto para 0.3 (ver [ROADMAP.md](ROADMAP.md)). |
+| **`localStorage` para preferencias y sesión** | Suficiente para tema, vista, orden, ocultos, favoritos, panel de navegación y las carpetas que quedaron abiertas. SQLite está previsto para 0.3 (ver [ROADMAP.md](ROADMAP.md)). |
+| **Metadatos en segundo plano, sin renderizado virtual** | En una carpeta de 3.000 archivos, pedir tamaño y fecha uno por uno costaba 4,8 s y dibujar las filas solo 0,7 s: el cuello de botella era la API, no el DOM. Por eso el listado entrega primero los nombres y completa tamaños y fechas en lotes, y por eso **no** se ha añadido renderizado virtual: no lo justifica ninguna medición. |
+| **Un solo `Intl.DateTimeFormat`** | Formatear la fecha de 3.000 filas creando un formateador por fila costaba 443 ms; reutilizando uno, 10 ms. |
+| **Cursor y ancla separados de la selección** | Es lo que hace que `Mayús` extienda desde el último elemento marcado y que las flechas sigan desde la fila activa, como en el Explorador de Windows. `nextIndex` y `pathRange` viven en `src/model.js` y se prueban con `node --test`. |
 
 ## Estructura del repositorio
 
@@ -114,13 +117,14 @@ Las rutas de la interfaz son virtuales: `/<carpeta concedida>/sub/archivo`. El p
 | `moveEntry` | Copia y después `removeEntry`, nunca al revés |
 | `transfer` | Rechaza copiar o mover una carpeta sobre sí misma o dentro de sí misma |
 | `trash_item` | Mueve a `.Papelera` en la raíz concedida, con sufijo `(2)`, `(3)`… si el nombre ya está; no elimina nada |
+| `fillMetadata` | Completa tamaño y fecha en lotes de 64 sobre las mismas entradas ya entregadas; hasta 200 archivos se resuelve antes de responder y, por encima, se avisa con el evento `explorer:listing-updated` cuando termina. Mientras tanto el tamaño es `-1`, que la interfaz muestra como «—», nunca como 0 B |
 | `readable` | Traduce los errores del navegador (`NotFoundError`, `NotAllowedError`, cuota…) a mensajes en español que dicen qué hacer |
 
 Mismos límites que la versión Rust: 10.000 entradas por carpeta, 1.000 coincidencias sobre 50.000 entradas examinadas en la búsqueda.
 
 `open_item` no puede delegar en el sistema como `xdg-open`: crea una URL de objeto con el contenido del archivo y la abre en una pestaña nueva, revocándola al minuto.
 
-Este backend se prueba contra el sistema de archivos privado del navegador (OPFS), que implementa la misma interfaz: `pruebas/fsa.html`, 33 comprobaciones. Fue ahí donde se detectó, antes de publicar, que copiar una carpeta sobre sí misma entraba en recursión infinita.
+Este backend se prueba contra el sistema de archivos privado del navegador (OPFS), que implementa la misma interfaz: `pruebas/fsa.html`, 42 comprobaciones. Fue ahí donde se detectó, antes de publicar, que copiar una carpeta sobre sí misma entraba en recursión infinita.
 
 ## Flujo de una acción
 
@@ -154,8 +158,8 @@ El modo demostración sirve para revisar la interfaz en cualquier sistema operat
 
 | Capa | Herramienta | Qué cubre |
 | --- | --- | --- |
-| Backend de ChromeOS | `pruebas/fsa.html` sobre OPFS | Las diez operaciones de extremo a extremo, más los rechazos: nombre ocupado, nombre inválido, carpeta dentro de sí misma, ruta fuera de lo concedido, carpeta desaparecida |
-| Lógica de presentación | `node --test tests/model.test.js` | Orden natural con carpetas primero, formato de tamaños, migas de pan, etiquetas de tipo, resumen de estado |
+| Backend de ChromeOS | `pruebas/fsa.html` sobre OPFS | Las diez operaciones de extremo a extremo, los rechazos (nombre ocupado, nombre inválido, carpeta dentro de sí misma, ruta fuera de lo concedido, carpeta desaparecida), la entrega en dos fases de una carpeta grande y el aviso de cuántos elementos quedaron hechos si una operación múltiple falla a la mitad |
+| Lógica de presentación | `node --test tests/model.test.js` | Orden natural con carpetas primero, formato de tamaños, migas de pan, etiquetas de tipo, resumen de estado, y el movimiento del cursor y la extensión de la selección con el teclado |
 | Tipos | `tsc --noEmit` | Todo `src/` en modo estricto |
 | Backend Rust | `cargo test` | Nombres inválidos, destino ocupado, no sobrescritura al copiar |
 | Empaquetado | GitHub Actions sobre `debian:bookworm` | Que el `.deb` se genera |

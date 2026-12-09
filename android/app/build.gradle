@@ -152,7 +152,10 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            // Sin R8: la aplicacion es un contenedor TWA de unos pocos
+            // kilobytes de codigo propio, minificarlo no aporta nada y
+            // evita una dependencia mas en la cadena de compilacion.
+            minifyEnabled false
         }
     }
     compileOptions {

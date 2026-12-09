@@ -39,6 +39,11 @@ body.dark {
 
 * { box-sizing: border-box; }
 
+/* `hidden` tiene que ganar siempre: varios bloques de aqui fijan `display`
+   y, sin esta regla, el aviso vacio y las migas de ruta seguian ocupando
+   espacio aunque el codigo las marcara como ocultas. */
+[hidden] { display: none !important; }
+
 html, body { height: 100%; }
 
 body {
@@ -258,6 +263,8 @@ main { display: flex; min-height: 0; padding: 0 8px 8px; gap: 8px; }
 }
 
 .file:hover { background: var(--hover); }
+/* Cursor de teclado: la fila activa se ve aunque no este seleccionada. */
+.file.cursor { outline: 1.5px solid var(--accent); outline-offset: -2px; }
 .file.selected { background: var(--select); border-color: var(--select-line); }
 .file > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file .meta { color: var(--muted); font-size: 13px; }
@@ -361,9 +368,38 @@ dialog input[hidden] { display: none; }
 .dialogbuttons .primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
 .dialogbuttons .primary:hover { filter: brightness(1.08); background: var(--accent); }
 
+/* ---------- Ventanas estrechas ----------
+   Nada de quitar controles: la columna «Tipo» cede antes que el nombre y el
+   panel lateral pasa a superponerse, para que las carpetas concedidas y
+   «Agregar carpeta…» sigan alcanzables en una ventana pequena. */
+
+#sidebartoggle { display: none; }
+body.nosidebar #sidebar { display: none; }
+
+@media (max-width: 1000px) {
+  .row { grid-template-columns: minmax(150px, 1fr) 152px 88px; }
+  .row > :nth-child(3) { display: none; }
+}
+
 @media (max-width: 860px) {
-  #sidebar { display: none; }
-  .searchbox { width: 40%; }
+  main { position: relative; }
+  #sidebartoggle { display: inline-flex; }
+  #sidebar {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 232px;
+    box-shadow: var(--shadow);
+  }
+  body:not(.sidebar-open) #sidebar { display: none; }
+  .searchbox { width: 38%; min-width: 128px; }
+}
+
+@media (max-width: 700px) {
+  .row { grid-template-columns: minmax(118px, 1fr) 120px 78px; }
+  .file .meta { font-size: 12px; }
 }
 
 /* ---------- Carpetas concedidas (destino web / ChromeOS) ---------- */

@@ -86,7 +86,7 @@ Se compila en GitHub Actions a partir del código de este repositorio y se publi
 `pnpm install && pnpm dev:demo` abre la interfaz con un sistema de archivos simulado en memoria. No toca archivos reales y lo indica con un aviso permanente. Ese código no entra en la aplicación que se instala.
 
 **¿Cómo pruebo el backend de ChromeOS sin un Chromebook?**
-`pnpm dev:web` y abre `/pruebas/fsa.html`: ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador, que usa la misma API. Son 33 comprobaciones y no toca ningún archivo del equipo.
+`pnpm dev:web` y abre `/pruebas/fsa.html`: ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador, que usa la misma API. Son 42 comprobaciones y no toca ningún archivo del equipo.
 
 **¿Cómo reporto un fallo o una vulnerabilidad?**
 Fallos: en [Issues](https://github.com/vladimiracunadev-create/chromeos-file-explorer/issues), con la plantilla correspondiente. Seguridad: sigue [SECURITY.md](../SECURITY.md); no abras una incidencia pública.
