@@ -234,6 +234,7 @@ Versión **0.2.0**, publicada el 8 de diciembre de 2026. Se declara solo lo veri
 | Comprobación de tipos (`tsc --noEmit`) y builds `web`, `demo` y Tauri | ✅ en CI y en local |
 | Pruebas Rust (`cargo test`: nombres inválidos, no sobrescritura) | ✅ en CI |
 | Compilación del `.deb` sobre `debian:bookworm` | ✅ en CI |
+| Instalación del paquete `.deb` y ejecución de la aplicación en un entorno Debian | ✅ instalada y probada con éxito |
 | Manifiesto e iconos de la aplicación instalable | ✅ validados (192, 512 y *maskable* 512) |
 | Interfaz sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: teclado completo, menú contextual, selección múltiple, crear, renombrar, copiar, papelera y reapertura de la sesión | ✅ en un navegador de escritorio |
 | Rendimiento con 3.000 archivos en una carpeta | ✅ medido: 2,3 s hasta ver la carpeta y 4,9 s hasta completar tamaños y fechas, en un equipo de escritorio |

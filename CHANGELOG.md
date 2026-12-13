@@ -34,6 +34,7 @@ Mejoras de la aplicación en el Chromebook, sin cambiar la arquitectura ni las p
 
 - 42/42 en `pruebas/fsa.html` y 13/13 en `pnpm test`; `pnpm check` en verde.
 - Interfaz y operaciones ejercitadas sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: crear, renombrar, copiar, pegar, papelera, selección con `Ctrl` y `Mayús`, recorrido con el teclado, menú contextual y reapertura de la sesión.
+- El paquete `.deb` se instaló correctamente en un entorno Debian y la aplicación pudo abrirse y probarse con éxito.
 
 ### Pendiente
 
