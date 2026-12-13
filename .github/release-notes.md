@@ -126,6 +126,8 @@ APPIMAGE_EXTRACT_AND_RUN=1 ./chromeos-file-explorer_0.2.0_amd64.AppImage
 
 **Importante: ChromeOS retiró la instalación de paquetes `.deb` con doble clic a partir de la versión 145.** Si haces doble clic, te dirá que no es compatible. No está roto el paquete: ya no existe esa forma de instalarlo. Hay que usar la Terminal.
 
+> **Instalación verificada en un Chromebook real.** El paquete `.deb` se instaló y funcionó sin problemas en el entorno Debian de Linux (Crostini); la aplicación quedó funcional y operativa. Linux solo es necesario para esta vía nativa: la instalación desde Chrome de la vía 1 funciona sin Linux.
+
 Necesita **Linux activado** y un Chromebook **x86_64**.
 
 ```bash
