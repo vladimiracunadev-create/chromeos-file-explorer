@@ -25,6 +25,8 @@ Un explorador de archivos que se **instala en el Chromebook desde Chrome**, en u
 
 No necesita el contenedor Linux de ChromeOS, ni Terminal, ni paquetes `.deb`. Tú decides qué carpetas ve: la aplicación abre el selector de **Archivos de ChromeOS** y solo accede a lo que concedas.
 
+El proyecto ofrece además una versión nativa `.deb` como vía alternativa. **Solo esa versión necesita Linux (Crostini)**; su instalación y funcionamiento ya fueron verificados sin problemas en el entorno Debian de un Chromebook real.
+
 | | |
 | --- | --- |
 | **Para quién** | Cualquier Chromebook, con o sin Linux activado. |
@@ -234,12 +236,12 @@ Versión **0.2.0**, publicada el 8 de diciembre de 2026. Se declara solo lo veri
 | Comprobación de tipos (`tsc --noEmit`) y builds `web`, `demo` y Tauri | ✅ en CI y en local |
 | Pruebas Rust (`cargo test`: nombres inválidos, no sobrescritura) | ✅ en CI |
 | Compilación del `.deb` sobre `debian:bookworm` | ✅ en CI |
-| Instalación del paquete `.deb` y ejecución de la aplicación en un entorno Debian | ✅ instalada y probada con éxito |
+| Instalación y funcionamiento del paquete `.deb` en Debian/Crostini de un Chromebook real | ✅ funcional y operativa, sin problemas |
 | Manifiesto e iconos de la aplicación instalable | ✅ validados (192, 512 y *maskable* 512) |
 | Interfaz sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: teclado completo, menú contextual, selección múltiple, crear, renombrar, copiar, papelera y reapertura de la sesión | ✅ en un navegador de escritorio |
 | Rendimiento con 3.000 archivos en una carpeta | ✅ medido: 2,3 s hasta ver la carpeta y 4,9 s hasta completar tamaños y fechas, en un equipo de escritorio |
 | Registro del service worker (uso sin conexión) | ⚠️ no verificable en el navegador embebido de pruebas; se comprueba en el Chromebook |
-| Instalación y uso real en un Chromebook: permisos, Drive, USB, rendimiento y consumo | ⏳ **pendiente** |
+| Vía web en un Chromebook real: permisos del selector, Drive, USB, rendimiento y consumo | ⏳ **pendiente** |
 
 No uses la aplicación sobre archivos críticos antes de validarla con archivos de prueba. Las transferencias de varios elementos pueden quedar parcialmente completadas ante un error: la aplicación lo avisa, pero conviene revisar origen y destino. El plan de aceptación está en [docs/VALIDACION.md](docs/VALIDACION.md) y la evolución prevista en [docs/ROADMAP.md](docs/ROADMAP.md).
 

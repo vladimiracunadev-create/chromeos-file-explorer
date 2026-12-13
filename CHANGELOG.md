@@ -34,11 +34,11 @@ Mejoras de la aplicación en el Chromebook, sin cambiar la arquitectura ni las p
 
 - 42/42 en `pruebas/fsa.html` y 13/13 en `pnpm test`; `pnpm check` en verde.
 - Interfaz y operaciones ejercitadas sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: crear, renombrar, copiar, pegar, papelera, selección con `Ctrl` y `Mayús`, recorrido con el teclado, menú contextual y reapertura de la sesión.
-- El paquete `.deb` se instaló correctamente en un entorno Debian y la aplicación pudo abrirse y probarse con éxito.
+- El paquete `.deb` se instaló y funcionó sin problemas en el entorno Debian/Crostini de un Chromebook real; la aplicación quedó funcional y operativa.
 
 ### Pendiente
 
-- Todo lo anterior está probado en un navegador de escritorio, no en el Chromebook. El uso sin conexión sigue sin poder comprobarse en ese entorno. El plan sigue en [docs/VALIDACION.md](docs/VALIDACION.md).
+- La vía web sigue probada en un navegador de escritorio, no directamente en ChromeOS. Quedan pendientes en esa vía el uso sin conexión y la integración con el selector de archivos, Drive y USB. La vía nativa `.deb` sí fue instalada y probada en Debian/Crostini de un Chromebook real. El plan sigue en [docs/VALIDACION.md](docs/VALIDACION.md).
 
 ## [0.2.0] — 2026-12-08
 
