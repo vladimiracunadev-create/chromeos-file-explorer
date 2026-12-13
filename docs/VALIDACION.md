@@ -17,7 +17,11 @@ Este documento separa lo que **ya está verificado** de lo que **falta por proba
 | Sesión: reabrir la aplicación recupera las pestañas y sus carpetas | Recarga completa de la aplicación | ✅ |
 | Registro del service worker | — | ⚠️ El navegador embebido usado para las pruebas no permite registrar service workers (falla al descargar el script, también con uno vacío). Queda por comprobar en el Chromebook; sin él la aplicación funciona igual, solo pierde el uso sin conexión. |
 
-Lo de abajo **no se ha ejecutado todavía** en hardware real: es lo que falta para poder declarar la versión estable. Usa siempre una carpeta desechable. Anota el resultado real de cada punto, también cuando falle.
+## 0.1 Validación manual en Debian/Crostini de un Chromebook
+
+El paquete `.deb` se instaló y funcionó sin problemas en el entorno Debian de Linux (Crostini) de un Chromebook real. La aplicación quedó funcional y operativa. Esta comprobación valida la instalación y ejecución de la vía nativa; no debe confundirse con la vía web, que funciona sin Linux y conserva sus propias pruebas pendientes.
+
+Lo de abajo registra tanto lo ya comprobado como lo que todavía falta para poder declarar la versión estable. Usa siempre una carpeta desechable. Anota el resultado real de cada punto, también cuando falle.
 
 Entorno a registrar: modelo del Chromebook, versión de ChromeOS, versión de Chrome y, si usas el `.deb`, la salida de `cat /etc/os-release` y `uname -m`, más RAM y espacio libre.
 
@@ -36,8 +40,8 @@ Entorno a registrar: modelo del Chromebook, versión de ChromeOS, versión de Ch
 ## 2. Instalación del `.deb` en Crostini (vía secundaria)
 
 - [ ] `sha256sum --check --ignore-missing SHA256SUMS` responde `OK`.
-- [ ] `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb` termina sin errores de dependencias.
-- [ ] La aplicación aparece en el lanzador, dentro de *Aplicaciones de Linux*, y abre una ventana.
+- [x] `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb` termina sin errores de dependencias.
+- [x] La aplicación abre y funciona correctamente en el entorno Debian/Crostini del Chromebook.
 - [ ] `sudo apt remove chrome-os-file-explorer` desinstala sin borrar documentos personales.
 
 ## 3. Interfaz

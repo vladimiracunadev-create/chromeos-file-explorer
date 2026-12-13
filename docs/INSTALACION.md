@@ -145,6 +145,8 @@ Un único archivo ejecutable, sin `apt`, sin dependencias que resolver y sin dej
 
 > **ChromeOS ya no instala paquetes `.deb` con doble clic.** Google retiró la instalación y desinstalación de aplicaciones Linux desde la interfaz al pasar a la nueva arquitectura *Baguette*; el comportamiento se observó en ChromeOS 145 y quedó formalmente obsoleto en la 147 ([novedades para desarrolladores de ChromeOS](https://developers.google.com/chromeos/app-development/develop/news)). Hay que instalar desde la **Terminal de Linux**. Si solo quieres usar el explorador, usa la vía 1.
 
+> **Resultado verificado en un Chromebook real:** el paquete `.deb` se instaló y funcionó sin problemas en el entorno Debian de Linux (Crostini). La aplicación quedó funcional y operativa. Linux solo es necesario para esta vía nativa; la vía web recomendada no lo necesita.
+
 ### 5.1 Requisitos
 
 | Requisito | Valor | Cómo comprobarlo |
