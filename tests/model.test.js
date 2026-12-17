@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import {
   basename,
   breadcrumbs,
+  isArchive,
+  parseCommand,
+  planRenames,
+  previewKind,
+  visibleRange,
   dirname,
   formatSize,
   kindLabel,
@@ -112,4 +117,43 @@ test('pathRange no cambia la seleccion si el ancla ya no existe', () => {
   const rutas = ['/a', '/b'];
   assert.deepEqual(pathRange(rutas, '/borrado', '/b'), []);
   assert.deepEqual(pathRange(rutas, '/a', '/borrado'), []);
+});
+
+test('visibleRange dibuja pocas filas aunque haya 10.000 elementos', () => {
+  const r = visibleRange(10_000, 1, 33, 100_000, 600);
+  assert.ok(r.end - r.start < 40);
+  assert.equal(r.height, 330_000);
+  assert.ok(r.start <= 100_000 / 33);
+});
+
+test('visibleRange respeta columnas y extremos', () => {
+  assert.deepEqual(visibleRange(0, 1, 33, 0, 600), { start: 0, end: 0, top: 0, height: 0 });
+  const r = visibleRange(103, 5, 100, 99_999, 300);
+  assert.equal(r.end, 103);
+  assert.equal(r.start % 5, 0);
+});
+
+test('parseCommand reconoce comandos, con y sin tilde', () => {
+  assert.deepEqual(parseCommand('ir  Descargas Linux'), { name: 'ir', arg: 'Descargas Linux' });
+  assert.deepEqual(parseCommand('Pestaña'), { name: 'pestana', arg: '' });
+  assert.equal(parseCommand('buscar'), null, 'falta el argumento');
+  assert.equal(parseCommand('rm -rf /'), null, 'no ejecuta comandos de shell');
+});
+
+test('planRenames detecta conflictos antes de renombrar', () => {
+  const plan = planRenames(['a-1.txt', 'a-2.txt', 'otro.md'], ['a-1.txt', 'a-2.txt', 'otro.md', 'b-2.txt'], 'a-', 'b-');
+  assert.deepEqual(plan.map((p) => p.problem), ['', 'ya existe', 'sin cambios']);
+  assert.deepEqual(planRenames(['x1', 'x2'], [], 'x1', 'x2').map((p) => p.problem), ['nombre repetido', 'sin cambios']);
+  assert.equal(planRenames(['a'], [], 'a', 'b/c')[0].problem, 'nombre inválido');
+});
+
+test('previewKind no intenta previsualizar binarios', () => {
+  assert.equal(previewKind('foto.JPG'), 'image');
+  assert.equal(previewKind('notas.md'), 'text');
+  assert.equal(previewKind('programa.bin'), null);
+});
+
+test('isArchive reconoce los formatos admitidos', () => {
+  for (const n of ['a.zip', 'a.tar', 'a.tar.gz', 'a.TGZ', 'a.gz']) assert.ok(isArchive(n), n);
+  for (const n of ['a.7z', 'a.rar', '.zip', 'zip']) assert.ok(!isArchive(n), n);
 });

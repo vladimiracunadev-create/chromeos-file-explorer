@@ -29,11 +29,11 @@ jobs:
       - run: pnpm build:web
       - run: pnpm build:demo
       - run: pnpm build
-      - name: Presupuesto de tamaño de la interfaz
+      - name: Presupuesto de tamaño de la interfaz (JS + CSS)
         run: |
-          bytes=$(du -sb dist | cut -f1)
-          echo "dist: $bytes bytes"
-          test "$bytes" -lt 262144
+          bytes=$(cat dist/assets/*.js dist/assets/*.css | wc -c)
+          echo "JS + CSS: $bytes bytes"
+          test "$bytes" -lt 122880
 
   package:
     name: Paquete .deb (debian:bookworm)

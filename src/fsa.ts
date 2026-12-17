@@ -239,18 +239,28 @@ async function listDir(path: string, hidden: boolean): Promise<Listing> {
   return listing;
 }
 
-async function search(path: string, query: string, hidden: boolean): Promise<Entry[]> {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return [];
+type Filters = {
+  text?: string; ext?: string; kind?: string;
+  minSize?: number | null; maxSize?: number | null; after?: number | null; before?: number | null;
+};
+
+const running = new Map<string, { cancelled: boolean }>();
+
+async function search(path: string, filters: Filters, hidden: boolean, job: { cancelled: boolean }) {
+  const needle = (filters.text ?? '').trim().toLowerCase();
+  const ext = (filters.ext ?? '').trim().replace(/^\./, '').toLowerCase();
   const results: Entry[] = [];
   const pending: Pending[] = [];
   let scanned = 0;
   const walk = async (dir: FileSystemDirectoryHandle, prefix: string[]) => {
     for await (const handle of dir.values()) {
-      if (scanned++ >= MAX_SCANNED || results.length >= MAX_MATCHES) return;
+      if (job.cancelled || scanned >= MAX_SCANNED || results.length >= MAX_MATCHES) return;
+      scanned++;
       if (!hidden && handle.name.startsWith('.')) continue;
       const here = [...prefix, handle.name];
-      if (handle.name.toLowerCase().includes(needle)) {
+      const name = handle.name.toLowerCase();
+      const kind = handle.kind === 'directory' ? 'folder' : 'file';
+      if (name.includes(needle) && (!ext || (kind === 'file' && name.endsWith(`.${ext}`))) && (!filters.kind || filters.kind === kind)) {
         const entry: Entry = {
           name: handle.name,
           path: join(...here),
@@ -266,7 +276,12 @@ async function search(path: string, query: string, hidden: boolean): Promise<Ent
   };
   await walk(await directoryAt(path), segments(path));
   await fillMetadata(pending);
-  return results;
+  const sized = filters.minSize != null || filters.maxSize != null;
+  const entries = results.filter((e) =>
+    (!sized || (e.kind === 'file' && e.size >= (filters.minSize ?? 0) && e.size <= (filters.maxSize ?? Infinity))) &&
+    (filters.after == null || e.modified >= filters.after) &&
+    (filters.before == null || e.modified <= filters.before));
+  return { entries, scanned, limited: scanned >= MAX_SCANNED || results.length >= MAX_MATCHES, cancelled: job.cancelled };
 }
 
 async function copyFile(source: FileSystemFileHandle, target: FileSystemDirectoryHandle, name: string) {
@@ -278,6 +293,17 @@ async function copyFile(source: FileSystemFileHandle, target: FileSystemDirector
     await writable.write(file);
   } finally {
     await writable.close();
+  }
+}
+
+/** «informe.txt» → «informe (2).txt», el primero que esté libre. */
+async function freeName(dir: FileSystemDirectoryHandle, name: string, isDir: boolean) {
+  if (!(await exists(dir, name))) return name;
+  const dot = isDir ? -1 : name.lastIndexOf('.');
+  const [stem, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+  for (let n = 2; ; n++) {
+    const candidate = `${stem} (${n})${ext}`;
+    if (!(await exists(dir, candidate))) return candidate;
   }
 }
 
@@ -360,8 +386,35 @@ async function dispatch<T>(command: string, args: Record<string, unknown>, path:
     }
     case 'list_dir':
       return (await listDir(path, Boolean(args.hidden))) as T;
-    case 'search':
-      return (await search(path, String(args.query ?? ''), Boolean(args.hidden))) as T;
+    case 'search': {
+      const job = { cancelled: false };
+      running.set(String(args.id), job);
+      try {
+        return (await search(path, args.filters as Filters, Boolean(args.hidden), job)) as T;
+      } finally {
+        running.delete(String(args.id));
+      }
+    }
+    case 'cancel': {
+      const job = running.get(String(args.id));
+      if (job) job.cancelled = true;
+      return undefined as T;
+    }
+    case 'conflicts': {
+      const dir = await directoryAt(String(args.destination));
+      const taken: string[] = [];
+      for (const raw of args.paths as string[]) {
+        const name = segments(raw).at(-1)!;
+        if (await exists(dir, name)) taken.push(name);
+      }
+      return taken as T;
+    }
+    case 'read_head': {
+      const { parent, name } = await locate(path);
+      if (!name) throw 'Selecciona un archivo.';
+      const file = await (await parent.getFileHandle(name)).getFile();
+      return (await file.slice(0, Number(args.max)).arrayBuffer()) as T;
+    }
     case 'new_folder': {
       const dir = await directoryAt(path);
       const name = validName(String(args.name));
@@ -387,28 +440,49 @@ async function dispatch<T>(command: string, args: Record<string, unknown>, path:
       const target = await directoryAt(destination);
       const cut = Boolean(args.cut);
       const paths = args.paths as string[];
-      let done = 0;
-      for (const raw of paths) {
-        try {
-          const { parent, name } = await locate(raw);
-          if (!name) throw 'No se puede mover una carpeta concedida; mueve su contenido.';
-          const origen = join(...segments(raw));
-          const destino = join(...segments(destination));
-          // Ni dentro de sí misma ni sobre sí misma: ambas copian sin fin.
-          if (destino === origen || destino.startsWith(origen + '/')) {
-            throw 'No se puede copiar o mover una carpeta dentro de sí misma.';
+      const job = { cancelled: false };
+      running.set(String(args.id), job);
+      const out = { done: 0, skipped: 0, errors: [] as string[], cancelled: false };
+      try {
+        for (const raw of paths) {
+          if (job.cancelled) {
+            out.cancelled = true;
+            break;
           }
-          if (cut) await moveEntry(parent, name, target, name);
-          else await copyTree(await handleAt(parent, name), target, name);
-          done++;
-        } catch (error) {
-          // Se dice exactamente cuanto quedo hecho: nada se borra sin haberse
-          // copiado antes, pero el destino puede tener una copia a medias.
-          const detalle = paths.length > 1 ? ` Se completaron ${done} de ${paths.length} elementos.` : '';
-          throw `${readable(error, raw)}${detalle}`;
+          try {
+            const { parent, name } = await locate(raw);
+            if (!name) throw 'No se puede mover una carpeta concedida; mueve su contenido.';
+            const origen = join(...segments(raw));
+            const destino = join(...segments(destination));
+            // Ni dentro de sí misma ni sobre sí misma: ambas copian sin fin.
+            if (destino === origen || destino.startsWith(origen + '/')) {
+              throw 'No se puede copiar o mover una carpeta dentro de sí misma.';
+            }
+            if (cut && join(...segments(raw).slice(0, -1)) === destino) {
+              out.skipped++;
+              continue;
+            }
+            const handle = await handleAt(parent, name);
+            let final = name;
+            if (await exists(target, name)) {
+              if (args.conflict === 'skip') {
+                out.skipped++;
+                continue;
+              }
+              if (args.conflict !== 'rename') throw 'Ya existe un archivo o carpeta con ese nombre.';
+              final = await freeName(target, name, handle.kind === 'directory');
+            }
+            if (cut) await moveEntry(parent, name, target, final);
+            else await copyTree(handle, target, final);
+            out.done++;
+          } catch (error) {
+            out.errors.push(`${segments(raw).at(-1)}: ${readable(error, raw)}`);
+          }
         }
+      } finally {
+        running.delete(String(args.id));
       }
-      return undefined as T;
+      return out as T;
     }
     case 'trash_item': {
       const { parent, name, root } = await locate(path);

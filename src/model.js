@@ -93,3 +93,74 @@ export function statusSummary(total, selectedCount, selectedBytes) {
   }
   return parts.join('  ·  ');
 }
+
+/**
+ * Rango de elementos que hay que dibujar en una lista virtualizada: solo las
+ * filas visibles más un margen, sea cual sea el tamaño de la carpeta.
+ */
+export function visibleRange(count, columns, rowHeight, scrollTop, viewport, overscan = 4) {
+  const rows = Math.ceil(count / columns);
+  const first = Math.min(Math.max(0, Math.floor(scrollTop / rowHeight) - overscan), Math.max(0, rows - 1));
+  const last = Math.min(rows, Math.ceil((scrollTop + viewport) / rowHeight) + overscan);
+  return { start: first * columns, end: Math.min(count, last * columns), top: first * rowHeight, height: rows * rowHeight };
+}
+
+/** Separa «ir Descargas» en comando y argumento; devuelve null si no se reconoce. */
+export function parseCommand(line) {
+  const text = String(line).trim();
+  const space = text.search(/\s/);
+  const word = (space < 0 ? text : text.slice(0, space)).toLowerCase();
+  const arg = space < 0 ? '' : text.slice(space).trim();
+  const name = word.normalize('NFD').replace(/\p{M}/gu, '');
+  const known = COMMANDS.find((c) => c.name === name);
+  if (!known || (known.arg && !arg)) return null;
+  return { name, arg };
+}
+
+export const COMMANDS = [
+  { name: 'ir', arg: 'ruta o ubicación', help: 'abre una carpeta' },
+  { name: 'buscar', arg: 'texto', help: 'busca aquí y en las subcarpetas' },
+  { name: 'carpeta', arg: 'nombre', help: 'crea una carpeta aquí' },
+  { name: 'archivo', arg: 'nombre', help: 'crea un archivo vacío aquí' },
+  { name: 'pestana', help: 'abre una pestaña nueva' },
+  { name: 'ventana', help: 'abre otra ventana', cap: 'windows' },
+  { name: 'doble', help: 'activa o quita el doble panel' },
+  { name: 'comparar', help: 'compara las carpetas de los dos paneles', cap: 'compare' },
+  { name: 'papelera', help: 'abre la papelera para restaurar', cap: 'trashPanel' },
+  { name: 'ocultos', help: 'muestra u oculta los archivos ocultos' },
+  { name: 'preferencias', help: 'tema, densidad y perfil de recursos' },
+  { name: 'ayuda', help: 'cómo se usa todo' },
+];
+
+/**
+ * Plan de un renombrado por lotes: reemplaza `find` por `replace` en cada
+ * nombre y marca lo que no se puede aplicar, antes de tocar ningún archivo.
+ */
+export function planRenames(names, existing, find, replace) {
+  const taken = new Set(existing);
+  const targets = new Map();
+  const plan = names.map((from) => {
+    const to = find ? from.split(find).join(replace) : from;
+    targets.set(to, (targets.get(to) || 0) + 1);
+    return { from, to, problem: '' };
+  });
+  for (const item of plan) {
+    if (item.to === item.from) item.problem = 'sin cambios';
+    else if (!item.to.trim() || item.to === '.' || item.to === '..' || item.to.includes('/')) item.problem = 'nombre inválido';
+    else if (targets.get(item.to) > 1) item.problem = 'nombre repetido';
+    else if (taken.has(item.to)) item.problem = 'ya existe';
+  }
+  return plan;
+}
+
+/** Cómo se muestra un archivo en la vista previa, según su extensión. */
+export function previewKind(name) {
+  const ext = String(name).toLowerCase().split('.').at(-1);
+  if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) return 'image';
+  if (['txt', 'md', 'json', 'xml', 'csv', 'log', 'yml', 'yaml', 'toml', 'ini', 'conf', 'js', 'ts', 'py', 'rs', 'sh', 'c', 'h', 'cpp', 'java', 'go', 'html', 'css', 'sql'].includes(ext)) return 'text';
+  return null;
+}
+
+export function isArchive(name) {
+  return /.\.(zip|tar|tar\.gz|tgz|gz)$/i.test(String(name));
+}

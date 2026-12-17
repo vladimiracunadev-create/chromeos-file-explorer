@@ -88,7 +88,7 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
       return { path, parent: resolve(parent ?? '') ? parent : null, entries, truncated: false } as T;
     }
     case 'search': {
-      const q = String(args.query ?? '').toLowerCase();
+      const q = String((args.filters as { text?: string })?.text ?? '').toLowerCase();
       const out: unknown[] = [];
       const walk = (p: string) => {
         for (const e of listOf(p, Boolean(args.hidden))) {
@@ -97,8 +97,10 @@ export async function demoInvoke<T>(command: string, args: Record<string, unknow
         }
       };
       walk(path);
-      return out as T;
+      return { entries: out, scanned: out.length, limited: false, cancelled: false } as T;
     }
+    case 'cancel':
+      return undefined as T;
     case 'properties': {
       const node = resolve(path);
       if (!node) throw 'No se pudieron leer propiedades (modo demostración)';

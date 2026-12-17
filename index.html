@@ -19,6 +19,7 @@
       <div id="tabs" class="tabs" role="tablist" aria-label="Pestañas"></div>
       <button id="addtab" class="iconbtn" title="Nueva pestaña (Ctrl+T)" aria-label="Nueva pestaña"></button>
       <span class="grow"></span>
+      <button id="help" class="iconbtn" title="Cómo se usa (F1)" aria-label="Ayuda"></button>
       <button id="theme" class="iconbtn" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema"></button>
     </div>
 
@@ -34,10 +35,11 @@
       <span class="sep"></span>
       <button class="cmd" data-menu="sort" aria-haspopup="menu">Ordenar</button>
       <button class="cmd" data-menu="view" aria-haspopup="menu">Ver</button>
+      <button class="cmd" data-menu="more" aria-haspopup="menu">Más</button>
       <span class="sep"></span>
       <button class="cmd" data-action="favorite" title="Anclar la carpeta actual a Favoritos">Anclar</button>
       <span class="grow"></span>
-      <button id="detailstoggle" class="cmd" title="Panel de detalles (Alt+Mayús+P)">Detalles</button>
+      <button id="detailstoggle" class="cmd" title="Panel de detalles y vista previa (Alt+Mayús+P)">Detalles</button>
     </div>
 
     <!-- Barra de direcciones -->
@@ -50,13 +52,26 @@
       <div class="address">
         <div id="crumbs" class="crumbs" role="navigation" aria-label="Ruta"></div>
         <form id="addressForm" hidden>
-          <input id="address" aria-label="Escribir la ruta de la carpeta" autocomplete="off" spellcheck="false">
+          <input id="address" aria-label="Escribir la ruta de la carpeta" autocomplete="off" spellcheck="false" list="paths">
+          <datalist id="paths"></datalist>
         </form>
       </div>
       <form id="searchForm" class="searchbox">
         <span id="searchicon"></span>
         <input id="search" aria-label="Buscar en la carpeta actual" placeholder="Buscar" autocomplete="off">
+        <button id="filterstoggle" type="button" title="Filtros de búsqueda" aria-label="Filtros de búsqueda" aria-expanded="false"></button>
       </form>
+    </div>
+    <div id="filters" class="filters" hidden>
+      <label>Extensión <input id="fExt" placeholder="pdf" size="6"></label>
+      <label>Tipo
+        <select id="fKind"><option value="">Todo</option><option value="file">Archivos</option><option value="folder">Carpetas</option></select>
+      </label>
+      <label>Desde (MB) <input id="fMin" type="number" min="0" step="any"></label>
+      <label>Hasta (MB) <input id="fMax" type="number" min="0" step="any"></label>
+      <label>Modificado después de <input id="fAfter" type="date"></label>
+      <label>y antes de <input id="fBefore" type="date"></label>
+      <button type="submit" form="searchForm" class="primary">Buscar</button>
     </div>
 
     <main>
@@ -64,22 +79,16 @@
       <nav id="sidebar" aria-label="Panel de navegación">
         <div class="group"><h2>Acceso rápido</h2><div id="places"></div></div>
         <div class="group"><h2>Favoritos</h2><div id="favorites"></div></div>
-        <div class="group"><h2>Carpetas de esta vista</h2><div id="tree"></div></div>
+        <div class="group"><h2>Árbol de carpetas</h2><div id="tree" role="tree"></div></div>
+        <div class="group" id="recentGroup" hidden><h2>Abiertos recientemente</h2><div id="recent"></div></div>
       </nav>
 
       <section id="content">
         <div id="notice" class="notice" role="status" hidden></div>
-        <div id="columns" class="row head" role="row">
-          <button data-sort="name" role="columnheader">Nombre</button>
-          <button data-sort="modified" role="columnheader">Fecha de modificación</button>
-          <button data-sort="kind" role="columnheader">Tipo</button>
-          <button data-sort="size" role="columnheader">Tamaño</button>
-        </div>
-        <div id="files" class="files" role="listbox" aria-multiselectable="true" tabindex="0" aria-label="Lista de archivos"></div>
-        <div id="empty" class="empty" hidden></div>
+        <div id="panes" class="panes"></div>
       </section>
 
-      <!-- Panel de detalles -->
+      <!-- Panel de detalles y vista previa -->
       <aside id="details" aria-label="Detalles" hidden>
         <div class="detailhead">
           <h2>Detalles</h2>
@@ -93,9 +102,15 @@
     <footer class="statusbar">
       <span id="status" aria-live="polite"></span>
       <span class="grow"></span>
+      <div id="meters" class="meters" hidden>
+        <span class="meter" id="memMeter">RAM <i><b></b></i> <span></span></span>
+        <span class="meter" id="diskMeter">Disco <i><b></b></i> <span></span></span>
+      </div>
       <div id="viewtoggle" class="viewtoggle" role="group" aria-label="Diseño de la vista"></div>
     </footer>
   </div>
+
+  <div id="jobs" class="jobs" aria-live="polite"></div>
 
   <div id="menu" class="menu" role="menu" hidden></div>
 
@@ -104,10 +119,8 @@
       <h2 id="dialogTitle"></h2>
       <p id="dialogText"></p>
       <input id="dialogInput" autocomplete="off" spellcheck="false">
-      <div class="dialogbuttons">
-        <button value="ok" class="primary">Aceptar</button>
-        <button value="cancel">Cancelar</button>
-      </div>
+      <div id="dialogBody"></div>
+      <div id="dialogButtons" class="dialogbuttons"></div>
     </form>
   </dialog>
 
