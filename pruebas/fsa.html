@@ -129,10 +129,10 @@
     registra(original.entries.some((e) => e.name === 'informe.txt'), 'transfer en modo copia conserva el origen');
     const copiado = await (await (await raiz.getDirectoryHandle('Documentos')).getFileHandle('informe.txt')).getFile();
     igual(await copiado.text(), 'contenido original', 'transfer copia el contenido íntegro');
-    await falla('transfer no sobrescribe un archivo existente',
-      () => fsaInvoke('transfer', { paths: [`${base}/informe.txt`], destination: `${base}/Documentos`, cut: false }));
-    await falla('transfer rechaza copiar una carpeta dentro de sí misma',
-      () => fsaInvoke('transfer', { paths: [`${base}/Documentos`], destination: `${base}/Documentos`, cut: false }));
+    const choque = await fsaInvoke('transfer', { paths: [`${base}/informe.txt`], destination: `${base}/Documentos`, cut: false });
+    igual(choque.errors.length, 1, 'transfer no sobrescribe un archivo existente');
+    const propia = await fsaInvoke('transfer', { paths: [`${base}/Documentos`], destination: `${base}/Documentos`, cut: false });
+    igual(propia.errors.length, 1, 'transfer rechaza copiar una carpeta dentro de sí misma');
 
     // --- mover
     await fsaInvoke('transfer', { paths: [`${base}/vacio.txt`], destination: `${base}/Nueva carpeta`, cut: true });
@@ -154,11 +154,11 @@
     registra(!raizTrasPapelera.entries.some((e) => e.name === 'informe.txt'), 'trash_item lo quita de la carpeta');
 
     // --- búsqueda recursiva
-    const encontrados = await fsaInvoke('search', { path: base, query: 'presupuesto', hidden: false });
-    registra(encontrados.length >= 1 && encontrados.every((e) => e.name.toLowerCase().includes('presupuesto')),
+    const encontrados = await fsaInvoke('search', { path: base, filters: { text: 'presupuesto' }, hidden: false });
+    registra(encontrados.entries.length >= 1 && encontrados.entries.every((e) => e.name.toLowerCase().includes('presupuesto')),
       'search encuentra en subcarpetas');
-    igual((await fsaInvoke('search', { path: base, query: '   ', hidden: false })).length, 0,
-      'search vacía no devuelve resultados');
+    igual((await fsaInvoke('search', { path: base, filters: { ext: 'csv' }, hidden: false })).entries.every((e) => e.name.endsWith('.csv')), true,
+      'search filtra por extensión');
 
     // --- propiedades
     const props = await fsaInvoke('properties', { path: `${base}/Documentos/presupuesto.csv` });
@@ -177,21 +177,16 @@
     const completado = listadoGrande.entries.find((e) => e.name === 'f-9.txt');
     igual(completado.size, 10, 'los tamaños se completan sobre las mismas entradas ya entregadas');
     registra(completado.modified > 1600000000, 'las fechas se completan sobre las mismas entradas ya entregadas');
-    const buscados = await fsaInvoke('search', { path: `${base}/Grande`, query: 'f-9.txt', hidden: false });
-    igual(buscados[0]?.size, 10, 'search devuelve el tamaño de cada resultado');
+    const buscados = await fsaInvoke('search', { path: `${base}/Grande`, filters: { text: 'f-9.txt' }, hidden: false });
+    igual(buscados.entries[0]?.size, 10, 'search devuelve el tamaño de cada resultado');
 
     // --- una operación múltiple dice cuánto quedó hecho si falla a la mitad
     await escribe(raiz, 'uno.txt', '1');
     await escribe(raiz, 'dos.txt', '2');
     const destino = await raiz.getDirectoryHandle('Destino', { create: true });
     await escribe(destino, 'dos.txt', 'ya estaba');
-    try {
-      await fsaInvoke('transfer', { paths: [`${base}/uno.txt`, `${base}/dos.txt`], destination: `${base}/Destino`, cut: false });
-      registra(false, 'transfer avisa de cuántos elementos se completaron', 'no lanzó error');
-    } catch (error) {
-      registra(String(error).includes('Se completaron 1 de 2'),
-        'transfer avisa de cuántos elementos se completaron', String(error).slice(0, 80));
-    }
+    const parcial = await fsaInvoke('transfer', { paths: [`${base}/uno.txt`, `${base}/dos.txt`], destination: `${base}/Destino`, cut: false });
+    registra(parcial.done === 1 && parcial.errors.length === 1, 'transfer informa cuántos se completaron y cuáles fallaron');
     const enDestino = await fsaInvoke('list_dir', { path: `${base}/Destino`, hidden: false });
     registra(enDestino.entries.some((e) => e.name === 'uno.txt'), 'transfer parcial conserva lo que ya había copiado');
     igual(await (await (await destino.getFileHandle('dos.txt')).getFile()).text(), 'ya estaba',

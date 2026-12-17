@@ -5,7 +5,7 @@ Un Chromebook admite tres familias de aplicaciones —web, Android y Linux— y 
 | # | Vía | Qué instalas | Necesita Linux | Necesita Terminal | Arquitectura |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Desde Chrome** | La aplicación web instalable | No | No | Cualquiera |
-| 2 | **APK** (Android) | `chromeos-file-explorer_0.2.0.apk` | Sí, para ADB | Sí | Cualquiera |
+| 2 | **APK** (Android) | `chromeos-file-explorer_0.3.0.apk` | Sí, para ADB | Sí | Cualquiera |
 | 3 | **Google Play** | El `.aab`, publicado por ti | No | No | Cualquiera |
 | 4 | **AppImage** (Linux) | `…_amd64.AppImage`, sin instalar | Sí | Sí | x86_64 |
 | 5 | **Paquete `.deb`** (Linux) | `…_amd64.deb` | Sí | Sí | x86_64 |
@@ -14,6 +14,8 @@ Un Chromebook admite tres familias de aplicaciones —web, Android y Linux— y 
 Las vías 1, 2, 3 y 6 son **la misma aplicación**: la web instalable. Las vías 2 y 3 la empaquetan dentro de un contenedor Android (TWA), así que una corrección publicada llega a todas a la vez. Las vías 4 y 5 son la versión nativa de Linux, con backend en Rust.
 
 Todas mantienen las mismas garantías: nunca sobrescriben un archivo y no eliminan nada de forma permanente.
+
+Qué archivos trae cada versión se ve en la [página de releases](https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases): el APK y el AAB solo están si ese release los incluye. Si algo falla, ve a [SOLUCION-DE-PROBLEMAS.md](SOLUCION-DE-PROBLEMAS.md).
 
 Antes de instalar cualquier archivo descargado, comprueba su checksum:
 
@@ -90,7 +92,7 @@ Para recuperar algo: pulsa `Ctrl+H` para mostrar los elementos ocultos, entra en
 
 ## 2. APK: la aplicación en el lanzador de Android
 
-ChromeOS ejecuta aplicaciones Android. El release publica un `.apk` que empaqueta esta misma aplicación web en un contenedor Android (TWA), así que es la misma aplicación con otro envoltorio.
+ChromeOS ejecuta aplicaciones Android. Cuando el release incluye un `.apk`, este que empaqueta esta misma aplicación web en un contenedor Android (TWA), así que es la misma aplicación con otro envoltorio.
 
 ### 2.1 Qué hace falta
 
@@ -108,7 +110,7 @@ Descarga el `.apk` del [release](https://github.com/vladimiracunadev-create/chro
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
 adb connect arc
-adb install chromeos-file-explorer_0.2.0.apk
+adb install chromeos-file-explorer_0.3.0.apk
 ```
 
 `arc` es el nombre del contenedor Android dentro de ChromeOS. La aplicación aparece en el lanzador junto al resto de apps Android.
@@ -121,7 +123,7 @@ El APK está firmado con un certificado propio. Para que Android lo reconozca co
 
 ## 3. Google Play
 
-El release incluye el `.aab` (Android App Bundle) listo para subir a Play Console. Es la vía más cómoda para quien instale después: se busca en la Play Store del Chromebook y se instala, sin ADB, sin Linux y sin Terminal.
+Si el release incluye el `.aab` (Android App Bundle), está listo para subir a Play Console. Es la vía más cómoda para quien instale después: se busca en la Play Store del Chromebook y se instala, sin ADB, sin Linux y sin Terminal.
 
 Lo que hace falta, y que solo puede poner el dueño de la aplicación:
 
@@ -135,8 +137,8 @@ Al publicar, Google re-firma la aplicación con su propia clave: habrá que actu
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-chmod +x chromeos-file-explorer_0.2.0_amd64.AppImage
-./chromeos-file-explorer_0.2.0_amd64.AppImage
+chmod +x chromeos-file-explorer_0.3.0_amd64.AppImage
+./chromeos-file-explorer_0.3.0_amd64.AppImage
 ```
 
 Un único archivo ejecutable, sin `apt`, sin dependencias que resolver y sin dejar rastro en el sistema: para borrarlo, borra el archivo. Requiere Crostini en x86_64. Es la versión nativa (Rust), así que ve `$HOME` y lo que ChromeOS comparta con Linux, no las carpetas concedidas desde Chrome.
@@ -163,10 +165,10 @@ Si tu contenedor es anterior a Debian 12, actualízalo siguiendo la documentaci�
 
 ```bash
 cd ~/Downloads
-curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/chromeos-file-explorer_0.2.0_amd64.deb
-curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/latest/download/SHA256SUMS
+curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/download/v0.3.0/chromeos-file-explorer_0.3.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/download/v0.3.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb
+sudo apt install ./chromeos-file-explorer_0.3.0_amd64.deb
 ```
 
 `apt install ./archivo.deb` resuelve las dependencias del sistema (GTK3, WebKitGTK 4.1). Si `sha256sum` no responde `OK`, **no instales el archivo**: vuelve a descargarlo o abre una incidencia.
@@ -179,7 +181,7 @@ La aplicación queda en el lanzador de ChromeOS, dentro de **Aplicaciones de Lin
 sudo apt remove chrome-os-file-explorer
 ```
 
-El paquete Debian se llama `chrome-os-file-explorer` (lo deriva Tauri del nombre del producto), aunque el archivo publicado sea `chromeos-file-explorer_0.2.0_amd64.deb`. Compruébalo con `dpkg -l | grep explorer`.
+El paquete Debian se llama `chrome-os-file-explorer` (lo deriva Tauri del nombre del producto), aunque el archivo publicado sea `chromeos-file-explorer_0.3.0_amd64.deb`. Compruébalo con `dpkg -l | grep explorer`.
 
 No se borran tus documentos. Las preferencias de la interfaz (tema, vista, favoritos) viven en el almacenamiento local de la ventana WebKit y desaparecen al eliminar el perfil de la aplicación.
 
@@ -214,12 +216,15 @@ No ejecutes la aplicación como `root`: perderías la correspondencia de permiso
 | El panel lateral aparece vacío | ChromeOS no ha compartido ninguna carpeta | Paso 5.4 |
 | `La papelera no está disponible en esta unidad` | La unidad (USB, red) no admite `gio trash` | Mueve el archivo a `$HOME` y bórralo desde ahí |
 | `dpkg: dependency problems` | Se usó `dpkg -i` en vez de `apt` | `sudo apt --fix-broken install` |
+| Aviso **Falta memoria para abrir el Explorador de archivos** | Linux tiene menos de 350 MB disponibles | Cierra pestañas de Chrome u otras aplicaciones, o pulsa **Abrir de todas formas** |
+
+El resto de casos está en [SOLUCION-DE-PROBLEMAS.md](SOLUCION-DE-PROBLEMAS.md).
 
 ---
 
 ## 6. Servirla tú mismo
 
-El zip `chromeos-file-explorer_0.2.0_web.zip` contiene la aplicación web completa. Sírvelo por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros. Después se instala igual que en la vía 1.
+El zip `chromeos-file-explorer_0.3.0_web.zip` contiene la aplicación web completa. Sírvelo por **HTTPS** o desde `localhost`: la File System Access API no funciona en orígenes no seguros. Después se instala igual que en la vía 1.
 
 ## 7. Vías que no existen, y por qué
 
@@ -276,8 +281,10 @@ bash scripts/build-chromeos.sh
 El script comprueba las herramientas y las bibliotecas, limita Cargo a dos trabajos en paralelo (`CARGO_BUILD_JOBS=2`, pensado para equipos con 8 GB de RAM), ejecuta las pruebas y genera el paquete:
 
 ```
-src-tauri/target/release/bundle/deb/chromeos-file-explorer_0.2.0_amd64.deb
+src-tauri/target/release/bundle/deb/*.deb
 ```
+
+Tauri nombra el archivo según el nombre del producto; en el release se publica como `chromeos-file-explorer_0.3.0_amd64.deb`.
 
 Instálalo con `sudo apt install ./src-tauri/target/release/bundle/deb/*.deb`.
 
@@ -303,8 +310,37 @@ Cada vía se actualiza y se quita por su cuenta. Nada de esto borra tus archivos
 | 2. APK | Descarga el APK de la versión nueva y `adb install -r chromeos-file-explorer_X.Y.Z.apk` (el `-r` conserva los datos) | Mantén pulsado el icono → **Desinstalar**, o `adb uninstall io.github.vladimiracunadev_create.chromeosfileexplorer` |
 | 3. Google Play | La actualiza Play cuando publiques una versión nueva | Desde Play o desde el lanzador |
 | 4. AppImage | Borra el archivo antiguo y descarga el nuevo | Borra el archivo `.AppImage`; no deja nada instalado |
-| 5. Paquete `.deb` | `sudo apt install ./chromeos-file-explorer_X.Y.Z_amd64.deb` sobre la versión instalada | `sudo apt remove chromeos-file-explorer` |
+| 5. Paquete `.deb` | De 0.2.0 a 0.3.0: `sudo apt install ./chromeos-file-explorer_0.3.0_amd64.deb`. Desde la 0.3.0 en adelante: `chromeos-file-explorer actualizar` (ver abajo) | `sudo apt remove chrome-os-file-explorer` |
 | 6. Servirla tú | Sustituye el contenido del zip en tu servidor | Quita los archivos del servidor y desinstala la aplicación como en la vía 1 |
+
+### Actualizar el `.deb` paso a paso
+
+**De la 0.2.0 a la 0.3.0** (la 0.2.0 no tiene el comando `actualizar`):
+
+1. Cierra la aplicación.
+2. En la Terminal de Linux:
+
+   ```bash
+   cd ~/Downloads
+   curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/download/v0.3.0/chromeos-file-explorer_0.3.0_amd64.deb
+   curl -LO https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/download/v0.3.0/SHA256SUMS
+   sha256sum --check --ignore-missing SHA256SUMS
+   sudo apt install ./chromeos-file-explorer_0.3.0_amd64.deb
+   ```
+
+3. Comprueba: `chromeos-file-explorer version` debe responder `0.3.0`.
+
+No hace falta desinstalar antes.
+
+**De la 0.3.0 en adelante:**
+
+1. Descarga el `.deb` nuevo en Descargas y comprueba su checksum.
+2. `chromeos-file-explorer actualizar` — o `chromeos-file-explorer actualizar ruta/al/archivo.deb` si tienes varios.
+3. Escribe tu contraseña de `sudo` si la pide. El comando cierra la aplicación, instala y la vuelve a abrir.
+
+Detalles del comando en [USO.md](USO.md#actualizar-desde-la-terminal-solo-deb-desde-la-030).
+
+---
 
 Qué queda en el equipo después de desinstalar, y cómo quitarlo:
 

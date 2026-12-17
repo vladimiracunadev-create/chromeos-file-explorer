@@ -2,46 +2,47 @@
 
 Las fechas no se comprometen: el orden sí. Una función pasa a «hecho» solo cuando está verificada, y lo que exige hardware real se mantiene como punto aparte hasta comprobarlo en un Chromebook.
 
-## 0.2.x — Verificar la vía de ChromeOS sin Linux
+## 0.3.0 — Hecho
 
-- [x] Backend sobre la File System Access API con la misma superficie de comandos y las mismas garantías (42 comprobaciones automatizadas).
-- [x] Aplicación instalable desde Chrome: manifiesto e iconos validados (192, 512 y *maskable* 512).
-- [ ] Uso sin conexión: el service worker está escrito, pero su registro no se ha podido comprobar fuera del Chromebook.
-- [ ] Instalar y usar en un Chromebook real: permisos, Google Drive, USB, papelera y uso sin conexión.
+- [x] Árbol de carpetas expandible, doble panel y ventanas independientes (ventanas, solo en Linux).
+- [x] Arrastrar y soltar dentro de la aplicación.
+- [x] Transferencias con progreso (Linux), cancelación, conflictos y resumen de fallos parciales.
+- [x] Vista previa acotada de texto e imágenes.
+- [x] Ver y restaurar la papelera (Linux).
+- [x] ZIP seguro y extracción de TAR, TAR.GZ, TGZ y GZ (Linux).
+- [x] Búsqueda por extensión, tipo, tamaño y fecha.
+- [x] Línea de comandos interna y en Terminal; comando `actualizar`.
+- [x] Aviso de falta de memoria al abrir.
+- [x] `Cargo.lock` versionado; prueba de instalación y actualización del `.deb` en CI.
+
+## Pendiente
+
+Sin versión asignada todavía:
+
+- [ ] Miniaturas.
+- [ ] Soporte de 7z.
+- [ ] Ubicaciones de red: SMB, SFTP y WebDAV, con credenciales en un almacén seguro del sistema. Nunca contraseñas en texto plano.
+- [ ] Portapapeles de archivos compartido con otras aplicaciones.
+- [ ] Arrastrar hacia otras aplicaciones.
+- [ ] Detección de presión de memoria en caliente (hoy solo se comprueba al abrir).
+- [ ] Columnas configurables.
+- [ ] Preferencias por carpeta.
+- [ ] Pausa y reanudación de transferencias.
+- [ ] Búsqueda por contenido, como opción explícita.
+- [ ] Paquete para `arm64`.
+- [ ] Actualizar `pruebas/fsa.html` a la interfaz de comandos de la 0.3.0.
+
+## Pendiente de verificar en hardware real
+
+- [ ] Vía web en un Chromebook: permisos, Google Drive, USB, papelera y uso sin conexión.
+- [ ] APK 0.3.0 en un Chromebook.
+- [ ] Unidades USB físicas con la versión de Linux.
 - [ ] Ejecutar el plan completo de [VALIDACION.md](VALIDACION.md) y registrar los resultados, incluidos los fallos.
-- [ ] Medir rendimiento y tiempos con 10.000 entradas y publicar las cifras medidas.
-- [ ] Corregir los defectos que aparezcan en el uso real.
-
-## 0.1.x — Vía Linux (`.deb`), en segundo plano
-
-- [ ] Instalar el `.deb` en Debian/Crostini desde la Terminal y confirmar el lanzador de ChromeOS.
-- [ ] Fijar los *lockfiles* (`pnpm-lock.yaml`, `Cargo.lock`) y usar instalaciones reproducibles en CI.
-
-## 0.3 — Trabajo con archivos a diario
-
-- [ ] Árbol de carpetas expandible en el panel de navegación.
-- [ ] Ventanas independientes y doble panel.
-- [ ] Arrastrar y soltar dentro de la aplicación.
-- [ ] Cola de operaciones con progreso, cancelación y resumen de fallos parciales.
-- [ ] Previsualización y miniaturas acotadas en memoria.
-- [ ] Integración con el portapapeles del sistema.
-- [ ] Ver y restaurar la papelera.
-
-## 0.4 — Archivos comprimidos, búsqueda y preferencias
-
-- [ ] ZIP seguro: validar rutas de salida, enlaces, tamaño de expansión y conflictos antes de extraer.
-- [ ] Búsqueda por extensión, tamaño y fecha; búsqueda por contenido como opción explícita.
-- [ ] Favoritos y preferencias en SQLite, con migración no destructiva desde el almacenamiento local.
-
-## 0.5 — Ubicaciones de red
-
-- [ ] Primero, compatibilidad con los montajes de red que ya ofrece ChromeOS.
-- [ ] Después, SMB y SFTP mediante proveedores auditados, con credenciales en un almacén seguro del sistema. Nunca contraseñas en texto plano.
 
 ## 1.0 — Madurez
 
 - [ ] Accesibilidad revisada con lector de pantalla y navegación completa por teclado.
-- [ ] Internacionalización (empezando por español e inglés).
+- [ ] Otros idiomas (empezando por inglés).
 - [ ] *Benchmarks* reales y matriz de compatibilidad por modelo y versión de ChromeOS.
 - [ ] Distribución firmada y actualizaciones verificadas.
 

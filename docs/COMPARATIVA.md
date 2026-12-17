@@ -28,16 +28,15 @@ Este documento explica qué se revisó de otros exploradores de archivos y qué 
 | Decisión | Diferencia con los demás | Motivo |
 | --- | --- | --- |
 | **Sin eliminación permanente** | Windows, Nautilus y Thunar ofrecen `Mayús+Supr` | Reduce el peor caso de un fallo a un archivo recuperable desde la papelera |
-| **Nunca sobrescribe** | El resto pregunta «¿reemplazar?» | Evita la pérdida silenciosa de datos; ante un conflicto, la operación falla con un mensaje |
+| **Nunca sobrescribe** | El resto ofrece «reemplazar» | Evita la pérdida de datos; ante un conflicto se ofrece conservar ambos u omitir |
 | **No copia enlaces simbólicos** (vía Linux) | El resto los copia o los sigue | Un enlace puede apuntar fuera del espacio autorizado |
 | **Solo las carpetas que el usuario concede** | Los exploradores de escritorio ven todo `$HOME`, o todo el sistema | Respeta el modelo de permisos de ChromeOS: el acceso lo otorga el sistema, carpeta por carpeta, y se puede retirar |
 | **Se instala desde el navegador, sin paquete ni Terminal** | El resto son aplicaciones del sistema | ChromeOS dejó de instalar `.deb` gráficamente en la versión 145; esta vía funciona en cualquier Chromebook |
-| **Sin árbol expandible todavía** | Windows y Nautilus lo tienen | Está previsto para 0.3; hoy se muestran las subcarpetas de la vista actual |
-| **Sin previsualización ni miniaturas** | Presentes en casi todos | Coste de memoria en un Chromebook modesto; acotado y previsto para 0.3 |
+| **Vista previa, pero sin miniaturas** | Casi todos tienen miniaturas | Coste de memoria en un Chromebook modesto; la vista previa se hace de un archivo a la vez y con tope |
 
 ## Tabla de funciones
 
-| Función | ChromeOS File Explorer 0.2 | Archivos de ChromeOS | GNOME Files | Thunar | Files (Windows) |
+| Función | ChromeOS File Explorer 0.3 | Archivos de ChromeOS | GNOME Files | Thunar | Files (Windows) |
 | --- | --- | --- | --- | --- | --- |
 | Interfaz estilo Windows 11 | ✅ | ❌ | ❌ | ❌ | ✅ |
 | Pestañas | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -48,11 +47,12 @@ Este documento explica qué se revisó de otros exploradores de archivos y qué 
 | Búsqueda recursiva por nombre | ✅ (acotada) | ✅ | ✅ | ✅ | ✅ |
 | Papelera | ✅ (`.Papelera` o `gio trash`) | ✅ | ✅ | ✅ | ✅ |
 | Eliminación permanente | ❌ por diseño | ✅ | ✅ | ✅ | ✅ |
-| Árbol expandible | ⏳ 0.3 | ❌ | ✅ | ✅ | ✅ |
-| Doble panel | ⏳ 0.3 | ❌ | ❌ | ❌ | ✅ |
-| Miniaturas / vista previa | ⏳ 0.3 | ✅ | ✅ | ✅ | ✅ |
-| ZIP integrado | ⏳ 0.4 | ✅ | ✅ | ✅ | ✅ |
-| SMB / SFTP | ⏳ 0.5 | ✅ | ✅ | ✅ | ❌ |
+| Árbol expandible | ✅ | ❌ | ✅ | ✅ | ✅ |
+| Doble panel | ✅ | ❌ | ❌ | ❌ | ✅ |
+| Vista previa (texto e imágenes) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Miniaturas | ⏳ | ✅ | ✅ | ✅ | ✅ |
+| ZIP integrado | ✅ solo en Linux | ✅ | ✅ | ✅ | ✅ |
+| SMB / SFTP | ⏳ | ✅ | ✅ | ✅ | ❌ |
 | Funciona sin activar Linux | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Se instala sin Terminal en ChromeOS | ✅ | ✅ (de serie) | ❌ | ❌ | ❌ |
 | Corre también dentro del contenedor Linux | ✅ (`.deb`) | parcial | ✅ | ✅ | ❌ |
@@ -62,8 +62,8 @@ Este documento explica qué se revisó de otros exploradores de archivos y qué 
 ## Cuándo usar otra herramienta
 
 - **Archivos de ChromeOS**: para gestionar Play Store, Android, o para conceder y compartir carpetas. Esta aplicación no la sustituye y depende de su selector para obtener acceso.
-- **GNOME Files o Thunar**: si necesitas montajes de red, ZIP integrado o vista previa hoy mismo, y no te importa instalar el escritorio correspondiente en el contenedor.
-- **Línea de comandos**: para transferencias masivas con progreso y reanudación (`rsync`), que esta versión aún no ofrece.
+- **GNOME Files o Thunar**: si necesitas montajes de red, miniaturas o formatos como 7z hoy mismo, y no te importa instalar el escritorio correspondiente en el contenedor.
+- **Línea de comandos**: para transferencias masivas con pausa y reanudación (`rsync`), que esta versión aún no ofrece.
 
 ## Fuentes
 

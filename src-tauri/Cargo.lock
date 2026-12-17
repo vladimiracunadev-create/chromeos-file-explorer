@@ -305,6 +305,7 @@ name = "chromeos-file-explorer"
 version = "0.3.0"
 dependencies = [
  "flate2",
+ "gtk",
  "libc",
  "serde",
  "serde_json",

@@ -499,3 +499,8 @@ dialog p { white-space: pre-line; }
 .pane[data-view="details"] .head { overflow: hidden; padding-right: 25px; }
 @media (max-width: 1000px) { .pane[data-view="details"] .row { grid-template-columns: minmax(var(--namew), 1fr) 152px 88px; } }
 .panes.dual .pane[data-view="details"] .row { grid-template-columns: minmax(var(--namew), 1fr) 84px; }
+
+/* Ancho mínimo = nombre + columnas fijas de cada disposición (ver las reglas de .row). */
+.pane[data-view="details"] .spacer { min-width: calc(var(--namew) + 440px); }
+@media (max-width: 1000px) { .pane[data-view="details"] .spacer { min-width: calc(var(--namew) + 260px); } }
+.panes.dual .pane[data-view="details"] .spacer { min-width: calc(var(--namew) + 94px); }

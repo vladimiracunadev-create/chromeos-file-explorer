@@ -2,24 +2,25 @@
 
 Este documento separa lo que **ya está verificado** de lo que **falta por probar en hardware real**. No se declara nada superado sin ejecutarlo.
 
-## 0. Verificado automáticamente
+## 0. Verificado para la 0.3.0
 
 | Comprobación | Cómo | Estado |
 | --- | --- | --- |
-| Backend de ChromeOS (`src/fsa.ts`): listado, ocultos, padre, tamaños y fechas, creación, renombrado, copia, movimiento, copia de árboles, papelera, búsqueda, propiedades, rutas inválidas, carpeta desaparecida, no sobrescritura y no copiar una carpeta dentro de sí misma | `pnpm dev:web` → `/pruebas/fsa.html`, contra el sistema de archivos del navegador | ✅ 42/42 |
-| Lógica de presentación (rutas, tamaños, orden, migas, resumen) | `pnpm test` | ✅ 13/13 |
-| Tipos y los tres builds (`web`, `demo`, Tauri) | `pnpm check` | ✅ |
-| Backend Rust: nombres inválidos, no sobrescritura | `cargo test --manifest-path src-tauri/Cargo.toml` | ✅ |
+| Lógica de presentación (rutas, tamaños, orden, ventana virtual de la lista, comandos, renombrado por lotes…) | `pnpm test`, en CI | ✅ 19 pruebas |
+| Tipos y build de la interfaz | CI | ✅ |
+| Backend Rust: rutas y enlaces, no sobrescritura, copias fallidas o canceladas, papelera y restauración, comprimidos, búsqueda, comparación | `cargo test`, en CI; además `clippy` y `rustfmt` | ✅ |
 | Paquete `.deb` sobre `debian:bookworm` | CI | ✅ |
-| Manifiesto e iconos de la aplicación instalable (192, 512, *maskable* 512) | Validación del JSON y de las dimensiones reales de los PNG | ✅ |
-| Interfaz con archivos reales: listado, doble clic, menú contextual, selección con `Ctrl` y `Mayús`, recorrido con flechas, Inicio, Fin, Re Pag y Av Pag, `Ctrl+L`, panel de navegación en ventana estrecha, crear, renombrar, copiar, pegar y papelera | Navegador de escritorio con la compilación `web` sobre el sistema de archivos del navegador, a 1366 × 768, 820 × 620 y 640 × 560 | ✅ |
-| Rendimiento con 3.000 archivos en una carpeta | Misma compilación, medido con `performance.now()` | ✅ nombres a la vista en 2,3 s (antes 6,6 s); tamaños y fechas completados en 4,9 s en segundo plano; dibujar 3.000 filas, 0,28 s |
-| Sesión: reabrir la aplicación recupera las pestañas y sus carpetas | Recarga completa de la aplicación | ✅ |
-| Registro del service worker | — | ⚠️ El navegador embebido usado para las pruebas no permite registrar service workers (falla al descargar el script, también con uno vacío). Queda por comprobar en el Chromebook; sin él la aplicación funciona igual, solo pierde el uso sin conexión. |
+| Instalar 0.2.0 → actualizar a 0.3.0 → reinstalar → desinstalar, conservando datos y un documento de prueba | CI, en `debian:bookworm` y `debian:trixie` | ✅ |
+| Aplicación real: 3.001 archivos, scroll, papelera y restaurar, ZIP, vista previa, búsqueda, doble panel, `Ctrl+K`, `F1`, pestañas | Chromebook (Crostini, Debian 13), de extremo a extremo con WebKitWebDriver | ✅ |
+| Memoria, tamaño del binario y del `.deb` | Ver [RENDIMIENTO.md](RENDIMIENTO.md) | Ver el documento |
+| Backend de ChromeOS (`src/fsa.ts`) | `pruebas/fsa.html` | ⏳ El banco dio 42/42 antes de la 0.3.0; está escrito para la interfaz de comandos anterior y debe actualizarse y volver a ejecutarse |
+| Actualización a 0.3.0 sobre una instalación personal ya en uso | — | ⏳ sin probar |
+| APK 0.3.0, `arm64`, USB físico, ubicaciones de red | — | ⏳ sin probar |
+| Registro del service worker (uso sin conexión) | — | ⚠️ pendiente de comprobar en el Chromebook |
 
 ## 0.1 Validación manual en Debian/Crostini de un Chromebook
 
-El paquete `.deb` se instaló y funcionó sin problemas en el entorno Debian de Linux (Crostini) de un Chromebook real. La aplicación quedó funcional y operativa. Esta comprobación valida la instalación y ejecución de la vía nativa; no debe confundirse con la vía web, que funciona sin Linux y conserva sus propias pruebas pendientes.
+La 0.2.0 se instaló con su `.deb` y funcionó en Debian/Crostini de un Chromebook real. Para la 0.3.0 se ejecutó ahí la prueba de extremo a extremo de la tabla anterior. Nada de esto valida la vía web, que conserva sus propias pruebas pendientes.
 
 Lo de abajo registra tanto lo ya comprobado como lo que todavía falta para poder declarar la versión estable. Usa siempre una carpeta desechable. Anota el resultado real de cada punto, también cuando falle.
 
@@ -40,7 +41,7 @@ Entorno a registrar: modelo del Chromebook, versión de ChromeOS, versión de Ch
 ## 2. Instalación del `.deb` en Crostini (vía secundaria)
 
 - [ ] `sha256sum --check --ignore-missing SHA256SUMS` responde `OK`.
-- [x] `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb` termina sin errores de dependencias.
+- [x] `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb` termina sin errores de dependencias (registrado con la 0.2.0).
 - [x] La aplicación abre y funciona correctamente en el entorno Debian/Crostini del Chromebook.
 - [ ] `sudo apt remove chrome-os-file-explorer` desinstala sin borrar documentos personales.
 
@@ -69,10 +70,10 @@ Entorno a registrar: modelo del Chromebook, versión de ChromeOS, versión de Ch
 - [ ] Crear carpeta y documento de texto; repetir el mismo nombre debe fallar con aviso.
 - [ ] Cambiar nombre; intentar `.`, `..`, un nombre con `/` y uno vacío: deben rechazarse.
 - [ ] Copiar archivo y carpeta; comparar `sha256sum` de origen y destino.
-- [ ] Copiar sobre un nombre existente: debe fallar sin tocar el destino.
+- [ ] Copiar sobre un nombre existente: debe preguntar (conservar ambos u omitir) y no tocar el destino.
 - [ ] Mover dentro de la misma unidad y entre `$HOME` y una carpeta compartida.
 - [ ] Mover una carpeta dentro de sí misma: debe rechazarse.
-- [ ] Enviar a la papelera y recuperar el archivo: en la vía web desde `.Papelera` con `Ctrl+H`; en la vía `.deb` desde la papelera del escritorio.
+- [ ] Enviar a la papelera y recuperar el archivo: en la vía web desde `.Papelera` con `Ctrl+H`; en la vía `.deb` desde **Más → Papelera y restaurar**.
 - [ ] Vía `.deb`: papelera en una unidad que no admite `gio trash`; debe avisar y **no** borrar.
 - [ ] Abrir un archivo de texto: en la vía web debe abrirse con la aplicación asociada de ChromeOS; en la vía `.deb`, con la aplicación Linux instalada.
 - [ ] Propiedades de archivo y de carpeta (y de un enlace simbólico en la vía `.deb`).

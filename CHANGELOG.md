@@ -5,40 +5,62 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
-Mejoras de la aplicación en el Chromebook, sin cambiar la arquitectura ni las protecciones sobre los archivos. Nada de esto está publicado todavía como versión; lo previsto más adelante está en [docs/ROADMAP.md](docs/ROADMAP.md).
+## [0.3.0] - 2026-12-17
+
+Trabajo diario con archivos y menos peso en el Chromebook. Cómo se usa cada cosa: [docs/USO.md](docs/USO.md). Mediciones: [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md).
+
+### Seguridad
+
+- **Grave, presente en la 0.2.0 para Linux.** Enviar a la papelera la ruta de un enlace simbólico terminada en `/` movía a la papelera la carpeta real a la que apuntaba el enlace. Reproducido y corregido: el último componente de la ruta se examina sin seguirlo (`enlace`, `enlace/`, `enlace/.` y `enlace//` se rechazan), con prueba de regresión. Se recomienda actualizar.
+- Cambiar de nombre y mover usan `renameat2` con `RENAME_NOREPLACE` (con reserva exclusiva del nombre como alternativa en sistemas de archivos que no lo admiten) en lugar de invocar `mv`: un destino que aparece en el último instante no se reemplaza.
+- Las copias se escriben en un temporal y reciben su nombre definitivo solo al terminar: si fallan o se cancelan, ese elemento no queda a medias en el destino.
+- Los movimientos entre discos comparan la copia con el original byte a byte antes de retirar el original.
+- La extracción de comprimidos rechaza enlaces y rutas que salen del destino, y tiene límites de entradas y de tamaño.
 
 ### Añadido
 
-- Recorrido completo de la lista con el teclado: `Inicio`, `Fin`, `Re Pag`, `Av Pag`, flechas izquierda y derecha en las vistas de iconos y de lista, `Mayús` con cualquiera de ellas para extender la selección, y la tecla de menú (o `Mayús+F10`) para abrir el menú contextual. El propio menú se recorre con las flechas.
-- Cursor de teclado visible: el elemento activo se distingue del seleccionado, igual que en el Explorador de Windows.
-- Panel de navegación con `Ctrl+B` y desde **Ver → Panel de navegación**, con su botón en la barra de direcciones.
-- La aplicación reabre las pestañas y las carpetas que tenías abiertas; descarta las que ya no pertenecen a una ubicación concedida.
-- Al reanudar el Chromebook tras una suspensión larga, la carpeta abierta se actualiza sola.
-- `src/model.js` incorpora `nextIndex` y `pathRange`, la lógica de cursor y de rango, probadas con `node --test` (13 pruebas en total).
-- Nueve comprobaciones más en `pruebas/fsa.html` (42 en total): entrega en dos fases de una carpeta grande, tamaños y fechas completados sobre las mismas entradas, tamaño de los resultados de búsqueda y aviso de cuántos elementos quedaron hechos cuando una operación múltiple falla a la mitad.
-- [docs/INSTALACION.md](docs/INSTALACION.md) documenta cómo actualizar y desinstalar por cada una de las seis vías, y qué queda en el equipo después.
+- Lista virtualizada: solo se dibujan las filas visibles.
+- Doble panel (`F3`, `F6`), con copiar y mover al otro panel.
+- Árbol de carpetas expandible, leído bajo demanda.
+- Pestañas: cambiar nombre, duplicar, reordenar y reabrir con `Ctrl+Mayús+T`.
+- Búsqueda cancelable, con filtros por extensión, tipo, tamaño y fecha.
+- Transferencias con cancelación, resolución de conflictos (conservar ambos u omitir), resultado por elemento y reintento; en Linux, con progreso.
+- Arrastrar y soltar dentro de la aplicación.
+- Duplicar y renombrado por lotes con vista previa.
+- Vista previa de texto e imágenes en el panel de detalles.
+- Favoritos con nombre propio y orden; invertir selección (`Ctrl+Mayús+A`); copiar ruta y copiar nombre.
+- Preferencias: tema (incluido el del sistema), densidad y perfil de recursos (ligero, equilibrado, rendimiento).
+- Línea de comandos interna (`Ctrl+K`) y ayuda (`F1`).
+- Solo en Linux: panel de papelera con restaurar; crear ZIP y ver o extraer ZIP, TAR, TAR.GZ, TGZ y GZ; comparar dos carpetas; propiedades ampliadas y tamaño de carpeta bajo demanda; medidores informativos de RAM y disco; ventanas nuevas (`Ctrl+N`).
+- Solo en Linux: comandos de Terminal (`chromeos-file-explorer ayuda`), incluido `chromeos-file-explorer actualizar [archivo.deb]`, que cierra la aplicación, instala el paquete y la vuelve a abrir.
+- Solo en Linux: aviso al abrir cuando hay menos de 350 MB de memoria disponible, con **Cerrar** y **Abrir de todas formas** (umbral en `CHROMEOS_FILE_EXPLORER_MIN_MB`).
+- Icono nuevo.
+- [docs/SOLUCION-DE-PROBLEMAS.md](docs/SOLUCION-DE-PROBLEMAS.md) y [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md).
 
 ### Cambiado
 
-- Las carpetas con muchos archivos se abren mucho antes: el listado entrega los nombres y completa tamaños y fechas en lotes y en segundo plano. Medido sobre 3.000 archivos: **2,3 s** hasta ver la carpeta frente a 6,6 s antes, y 4,9 s hasta tener todos los datos. Mientras falta el dato, el tamaño se muestra como «—», nunca como 0 B.
-- Dibujar 3.000 filas baja de 0,70 s a 0,28 s reutilizando un único formateador de fechas.
-- `Mayús` y clic extienden desde el último elemento marcado, y no desde el primero de la lista.
-- En una ventana estrecha el panel de navegación se superpone al contenido en lugar de desaparecer, y la columna «Tipo» cede antes que el nombre: ya no se pierde el acceso a las carpetas concedidas ni a **Agregar carpeta…**.
-- Una copia o un movimiento de varios elementos que falla a la mitad dice cuántos se completaron.
+- El binario de Linux pasa de 12,0 MB a 8,3 MB; el `.deb`, de unos 3,2 MB a unos 3,1 MB.
+- Los paneles poco usados se cargan la primera vez que se abren y las pestañas inactivas sueltan su listado.
+- Recorrido completo de la lista con el teclado y cursor visible, separado de la selección.
+- Panel de navegación con `Ctrl+B`; en ventanas estrechas se superpone al contenido.
+- La aplicación reabre las carpetas que tenías abiertas y actualiza la carpeta visible tras una ausencia larga.
+- En la versión web, las carpetas grandes muestran primero los nombres y completan tamaños y fechas en segundo plano.
+- `Cargo.lock` pasa a estar versionado.
 
 ### Corregido
 
-- El aviso vacío ocupaba una franja permanente bajo la barra de direcciones, y al editar la ruta con `Ctrl+L` la ruta por segmentos seguía visible encima del campo: `hidden` no llegaba a aplicarse sobre los elementos con `display` propio.
+- Faltaban barras de desplazamiento vertical y horizontal visibles en carpetas con muchos archivos o nombres largos.
+- El aviso vacío ocupaba una franja bajo la barra de direcciones, y con `Ctrl+L` la ruta por segmentos seguía visible encima del campo.
 
 ### Verificado
 
-- 42/42 en `pruebas/fsa.html` y 13/13 en `pnpm test`; `pnpm check` en verde.
-- Interfaz y operaciones ejercitadas sobre archivos reales a 1366 × 768, 820 × 620 y 640 × 560: crear, renombrar, copiar, pegar, papelera, selección con `Ctrl` y `Mayús`, recorrido con el teclado, menú contextual y reapertura de la sesión.
-- El paquete `.deb` se instaló y funcionó sin problemas en el entorno Debian/Crostini de un Chromebook real; la aplicación quedó funcional y operativa.
+- CI en verde: 19 pruebas JavaScript, pruebas Rust, `clippy`, `rustfmt`, compilación del `.deb` en Debian Bookworm, e instalación de 0.2.0 → actualización a 0.3.0 → reinstalación → desinstalación en Bookworm y Trixie.
+- Aplicación real en un Chromebook (Crostini, Debian 13), de extremo a extremo con WebKitWebDriver: 3.001 archivos, scroll, papelera y restaurar, ZIP, vista previa, búsqueda, doble panel, `Ctrl+K`, `F1` y pestañas.
 
 ### Pendiente
 
-- La vía web sigue probada en un navegador de escritorio, no directamente en ChromeOS. Quedan pendientes en esa vía el uso sin conexión y la integración con el selector de archivos, Drive y USB. La vía nativa `.deb` sí fue instalada y probada en Debian/Crostini de un Chromebook real. El plan sigue en [docs/VALIDACION.md](docs/VALIDACION.md).
+- Sin probar: actualización sobre una instalación personal ya en uso, `arm64`, APK 0.3.0, unidades USB físicas y ubicaciones de red.
+- El banco manual `pruebas/fsa.html` está escrito para la interfaz de comandos anterior y debe actualizarse.
 
 ## [0.2.0] — 2026-12-08
 
@@ -182,7 +204,8 @@ Primera versión pública. Explorador de archivos de escritorio para el contened
 
 - Validación en un Chromebook real: operaciones sobre archivos, papelera en unidades externas, USB, permisos, rendimiento y consumo. Plan en [docs/VALIDACION.md](docs/VALIDACION.md). No se publican cifras de rendimiento porque aún no se han medido.
 
-[No publicado]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.2.0...HEAD
+[No publicado]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vladimiracunadev-create/chromeos-file-explorer/releases/tag/v0.1.0

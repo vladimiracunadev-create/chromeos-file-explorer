@@ -25,7 +25,7 @@ Si tocas `src/fsa.ts`, ejecuta su banco de pruebas y añade un caso para lo que 
 pnpm dev:web      # y abre http://127.0.0.1:5173/pruebas/fsa.html
 ```
 
-Ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador —la misma API que las carpetas concedidas, sin diálogos del sistema— y debe terminar en **42 correctas, 0 fallidas**. No toca ningún archivo del equipo. El selector de carpetas de ChromeOS no se puede automatizar: eso se comprueba a mano con [docs/VALIDACION.md](docs/VALIDACION.md).
+Ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador —la misma API que las carpetas concedidas, sin diálogos del sistema— y no toca ningún archivo del equipo. No corre en CI y sus casos de búsqueda y de transferencia están escritos para la interfaz anterior a la 0.3.0: actualizarlos está pendiente. El selector de carpetas de ChromeOS no se puede automatizar: eso se comprueba a mano con [docs/VALIDACION.md](docs/VALIDACION.md).
 
 ## Antes de enviar
 
@@ -36,14 +36,14 @@ pnpm check                                      # typecheck + pruebas + los tres
 cargo test --manifest-path src-tauri/Cargo.toml # si tocaste Rust
 ```
 
-La CI ejecuta lo mismo más la compilación del `.deb` sobre `debian:bookworm`.
+La CI ejecuta además `cargo fmt --check`, `cargo clippy`, la compilación del `.deb` sobre `debian:bookworm` y una prueba de instalación y actualización en Bookworm y Trixie. También limita el JS + CSS compilado a 120 KB.
 
 ## Reglas del código
 
-**Rust (`src-tauri/src/main.rs`)**
+**Rust (`src-tauri/src/`)**
 
-- Toda ruta que llegue de la interfaz pasa por `checked()` o `mutable()`. Sin excepciones.
-- Ninguna operación puede sobrescribir: usa `vacant()`, `create_new` y `mv -nT`.
+- Toda ruta que llegue de la interfaz o de la línea de comandos pasa por `Roots::checked()`, `Roots::dir()` o `Roots::mutable()`. Sin excepciones.
+- Ninguna operación puede sobrescribir: usa `child()`, `create_new`, `copy_item()` y `rename_noreplace()`.
 - Nada de eliminación permanente.
 - Los mensajes de error son para la persona que usa la aplicación: en español, concretos y sin jerga interna.
 - Un comando nuevo se registra en `generate_handler!` y se documenta en `docs/ARQUITECTURA.md`.

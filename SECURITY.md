@@ -4,10 +4,12 @@
 
 | Versión | Soporte |
 | --- | --- |
-| 0.2.x | ✅ |
-| < 0.2 | ❌ |
+| 0.3.x | ✅ |
+| < 0.3 | ❌ |
 
 Mientras el proyecto esté en 0.x, solo la última versión publicada recibe correcciones.
+
+> **Si usas el `.deb` 0.2.0, actualiza a la 0.3.0.** En la 0.2.0, enviar a la papelera la ruta de un enlace simbólico terminada en `/` movía a la papelera la carpeta real a la que apuntaba. Está corregido en la 0.3.0; detalle en [CHANGELOG.md](CHANGELOG.md#030---2026-12-17).
 
 ## Reportar una vulnerabilidad
 
@@ -43,29 +45,38 @@ La aplicación tiene dos backends con el mismo contrato: el de ChromeOS (`src/fs
 
 ## Defensas implementadas
 
+Versión web, PWA y APK (`src/fsa.ts`):
+
 | Defensa | Dónde |
 | --- | --- |
-| Acceso limitado a las carpetas concedidas por el usuario; toda ruta se resuelve desde esa raíz, nunca por el sistema de archivos | `rootOf()`, `directoryAt()` en `src/fsa.ts` |
+| Acceso limitado a las carpetas concedidas; toda ruta se resuelve desde esa raíz | `rootOf()`, `directoryAt()` |
 | Permiso comprobado antes de cada operación, y retirable desde el panel lateral | `ensurePermission()`, `removeLocation()` |
-| Rechazo de copiar o mover una carpeta sobre sí misma o dentro de sí misma | `transfer` en `src/fsa.ts` y `src-tauri/src/main.rs` |
-| La copia recursiva fija la lista de hijos antes de crear el destino, para no alimentarse de lo que escribe | `copyTree()` |
-| Sin eliminación permanente: la papelera es una carpeta dentro de la raíz concedida | `trash_item` en `src/fsa.ts` |
-| Errores del navegador traducidos sin exponer rutas ni detalles internos | `readable()` |
-| Canonización y comprobación de raíz de cada ruta | `checked()` en `src-tauri/src/main.rs` |
-| Rechazo de enlaces simbólicos y de las raíces en operaciones de escritura | `mutable()` |
+| Rechazo de copiar o mover una carpeta sobre sí misma o dentro de sí misma | `transfer` |
+| La copia recursiva fija la lista de hijos antes de crear el destino | `copyTree()` |
+| Se comprueba que el destino no exista antes de escribir | `vacant()` |
+| Sin eliminación permanente: la papelera es una carpeta dentro de la raíz concedida | `trash_item` |
+| Errores del navegador traducidos a mensajes propios | `readable()` |
+
+Versión de Linux (`src-tauri/src/`):
+
+| Defensa | Dónde |
+| --- | --- |
+| Canonización y comprobación de raíz de cada ruta | `Roots::checked()` en `fsops.rs` |
+| Rechazo de enlaces simbólicos (también `enlace/` y `enlace/.`) y de las raíces en operaciones de escritura | `Roots::mutable()` |
 | Rechazo de nombres `.`, `..`, con `/` o `\0`, y vacíos | `valid_name()` |
-| El destino debe no existir (`create_new`, `mv -nT`, `vacant()`) | `copy_tree()`, `no_clobber_move()` |
-| Sin eliminación permanente (solo `gio trash`) | `trash_item()` |
-| `open_item` solo sobre archivos regulares | `open_item()` |
+| Renombrado sin reemplazo: `renameat2` con `RENAME_NOREPLACE`, o reserva exclusiva del nombre | `rename_noreplace()` |
+| Copia a un temporal; el nombre definitivo se da solo al terminar | `copy_item()` |
+| Al mover entre discos, verificación byte a byte antes de retirar el original | `move_item()`, `same_tree()` |
+| Sin eliminación permanente de archivos del usuario: `gio trash` y restauración | `trash.rs` |
+| Extracción en temporal, sin enlaces ni rutas que salgan del destino, con límites de entradas y de tamaño | `archive.rs` |
+| `open_item` solo sobre archivos regulares | `main.rs` |
+| `actualizar` comprueba que el `.deb` sea de este paquete antes de cerrar la app o instalar | `update.rs` |
 | CSP `default-src 'self'`, sin orígenes remotos | `src-tauri/tauri.conf.json` |
 | Permisos mínimos de Tauri (`core:default`) | `src-tauri/capabilities/default.json` |
-| Construcción del DOM con `textContent`, nunca `innerHTML` | `src/main.ts` |
-| Límites de listado (10.000) y de búsqueda (1.000 / 50.000) | `list_dir()`, `search()`, en ambos backends |
 
-Pruebas automatizadas de estas garantías:
+Los nombres de archivo se insertan en el DOM como texto (`textContent`), y la vista previa de texto nunca interpreta HTML.
 
-- Backend de ChromeOS: `pnpm dev:web` y abrir `/pruebas/fsa.html` — 42 comprobaciones contra un sistema de archivos real del navegador, incluidas las de rechazo.
-- Backend de Linux: `cargo test --manifest-path src-tauri/Cargo.toml`.
+Pruebas automatizadas del backend de Linux, que corren en CI: `cargo test --manifest-path src-tauri/Cargo.toml`. El backend de ChromeOS tiene un banco manual (`pruebas/fsa.html`) que no corre en CI y está pendiente de actualizar a la 0.3.0.
 
 ## Verificar lo que instalas
 

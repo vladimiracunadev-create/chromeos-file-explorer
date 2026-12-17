@@ -86,11 +86,16 @@ async fn locations() -> R<Vec<Location>> {
             ]);
         }
         let roots = Roots::system();
+        // /mnt/chromeos y /mnt/shared pueden ser la misma carpeta: se lista una vez.
+        let mut seen = std::collections::HashSet::new();
         Ok(items
             .into_iter()
             .filter_map(|(name, p)| {
                 let s = p.to_str()?;
-                roots.dir(s).ok()?;
+                let real = roots.dir(s).ok()?;
+                if !seen.insert(real) {
+                    return None;
+                }
                 Some(Location {
                     name: name.into(),
                     path: s.into(),

@@ -3,7 +3,7 @@
 ## Instalación en ChromeOS
 
 **Descargué el `.deb` y ChromeOS me dice que ya no se admiten instaladores de paquetes Debian.**
-Correcto: Google retiró la instalación de aplicaciones Linux desde la interfaz al pasar a la arquitectura *Baguette* —observado en ChromeOS 145 y formalmente obsoleto en la 147—, así que el doble clic ya no instala nada. Usa la **aplicación instalable desde Chrome**, que no necesita Linux: abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> y pulsa **Instalar** en la barra de direcciones. Si prefieres el `.deb` y ya tienes Crostini, instálalo desde la Terminal con `sudo apt install ./chromeos-file-explorer_0.2.0_amd64.deb`.
+Correcto: Google retiró la instalación de aplicaciones Linux desde la interfaz al pasar a la arquitectura *Baguette* —observado en ChromeOS 145 y formalmente obsoleto en la 147—, así que el doble clic ya no instala nada. Usa la **aplicación instalable desde Chrome**, que no necesita Linux: abre <https://vladimiracunadev-create.github.io/chromeos-file-explorer/> y pulsa **Instalar** en la barra de direcciones. Si prefieres el `.deb` y ya tienes Crostini, instálalo desde la Terminal con `sudo apt install ./chromeos-file-explorer_0.3.0_amd64.deb`.
 
 **¿Necesito activar Linux?**
 No. La vía recomendada funciona en un Chromebook sin Linux, sin Terminal y sin permisos de administrador.
@@ -49,16 +49,16 @@ Tema, vista, orden, elementos ocultos y favoritos se guardan en el almacenamient
 Es una decisión de diseño. **Enviar a la papelera** mueve el elemento a la carpeta `.Papelera` de la carpeta concedida (en la versión Linux usa `gio trash`). Para borrar definitivamente, usa Archivos de ChromeOS.
 
 **¿Cómo recupero algo de la papelera?**
-`Ctrl+H` para mostrar los elementos ocultos, entra en `.Papelera` y mueve el elemento de vuelta.
+En la versión web, PWA o APK: `Ctrl+H` para mostrar los elementos ocultos, entra en `.Papelera` y mueve el elemento de vuelta. En la versión Linux: **Más → Papelera y restaurar**.
 
 **¿Por qué no me pregunta si quiero reemplazar al copiar?**
-Porque nunca sobrescribe. Si el destino ya existe, la operación falla con un mensaje. Cambia el nombre del origen o vacía el destino y repite.
+Porque nunca sobrescribe. Si el nombre ya existe, te deja elegir entre **Conservar ambos** (llega como `informe (2).txt`), **Omitir** o **Cancelar**.
 
 **Copié varios archivos y hubo un error a la mitad. ¿Qué pasó?**
-Las transferencias son secuenciales y no son transaccionales: los elementos anteriores al fallo ya se copiaron o movieron. La aplicación avisa con *«Operación posiblemente parcial»*. Actualiza con `F5` y revisa origen y destino.
+Un fallo en un elemento no detiene a los demás. La tarjeta de la operación dice cuántos se completaron, cuántos se omitieron y cuáles dieron error, y ofrece **Reintentar**. No es transaccional: lo que terminó se queda hecho.
 
 **¿Puedo arrastrar y soltar archivos?**
-Todavía no. Usa cortar/copiar y pegar (`Ctrl+X` / `Ctrl+C` / `Ctrl+V`).
+Sí, dentro de la aplicación (desde la 0.3.0): arrastrar mueve y arrastrar con `Ctrl` copia. Hacia o desde otras aplicaciones, todavía no.
 
 **¿El portapapeles funciona con otras aplicaciones?**
 No. El portapapeles de archivos es interno a la aplicación.
@@ -80,13 +80,22 @@ Algunas unidades (USB con sistemas de archivos sin soporte, montajes de red) no 
 **¿Es seguro instalar el `.deb` de la página de *releases*?**
 Se compila en GitHub Actions a partir del código de este repositorio y se publica junto a `SHA256SUMS`. Verifica el checksum antes de instalar (`sha256sum --check --ignore-missing SHA256SUMS`). Si no coincide, no lo instales y abre una incidencia.
 
+**¿Abre archivos ZIP o RAR?**
+La versión Linux crea ZIP y ve o extrae ZIP, TAR, TAR.GZ, TGZ y GZ. No admite RAR ni 7z. La versión web no trabaja con comprimidos.
+
+**¿Tiene línea de comandos?**
+Dos: una dentro de la aplicación (`Ctrl+K`) y otra en la Terminal de Linux (`chromeos-file-explorer ayuda`). Ver [USO.md](USO.md).
+
+**¿Por qué me dice que falta memoria?**
+Antes de abrir la ventana comprueba que Linux tenga unos 350 MB disponibles. Libera memoria o pulsa **Abrir de todas formas**. Más en [SOLUCION-DE-PROBLEMAS.md](SOLUCION-DE-PROBLEMAS.md).
+
 ## Desarrollo
 
 **¿Cómo veo la interfaz sin conceder carpetas reales?**
 `pnpm install && pnpm dev:demo` abre la interfaz con un sistema de archivos simulado en memoria. No toca archivos reales y lo indica con un aviso permanente. Ese código no entra en la aplicación que se instala.
 
 **¿Cómo pruebo el backend de ChromeOS sin un Chromebook?**
-`pnpm dev:web` y abre `/pruebas/fsa.html`: ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador, que usa la misma API. Son 42 comprobaciones y no toca ningún archivo del equipo.
+`pnpm dev:web` y abre `/pruebas/fsa.html`: ejecuta `src/fsa.ts` contra el sistema de archivos privado del navegador, que usa la misma API. No toca ningún archivo del equipo. Ojo: el banco está escrito para la interfaz de comandos anterior a la 0.3.0 y debe actualizarse.
 
 **¿Cómo reporto un fallo o una vulnerabilidad?**
 Fallos: en [Issues](https://github.com/vladimiracunadev-create/chromeos-file-explorer/issues), con la plantilla correspondiente. Seguridad: sigue [SECURITY.md](../SECURITY.md); no abras una incidencia pública.
