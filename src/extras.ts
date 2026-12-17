@@ -263,6 +263,7 @@ export async function help() {
       ['chromeos-file-explorer buscar informe ~', 'busca por nombre'],
       ['chromeos-file-explorer copiar a.txt ~/Documents', 'copia sin sobrescribir'],
       ['chromeos-file-explorer estado', 'RAM y disco'],
+      ['chromeos-file-explorer actualizar', 'cierra la app, instala el .deb más nuevo de Descargas y la reabre'],
     ]);
   }
   section('Atajos', [

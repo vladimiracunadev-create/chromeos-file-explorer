@@ -4,7 +4,7 @@
 use crate::{
     archive,
     fsops::{self, Roots, R},
-    query, trash,
+    query, trash, update,
 };
 use std::{env, fs, path::Path, process::ExitCode, sync::atomic::AtomicBool};
 
@@ -23,6 +23,8 @@ Uso: chromeos-file-explorer <comando> [argumentos]
   extraer <archivo> [destino]      extrae ZIP, TAR, TAR.GZ, TGZ o GZ
   comparar <carpeta> <carpeta>     compara dos carpetas
   estado                           uso de memoria y de disco
+  actualizar [archivo.deb]         cierra la app, instala el .deb y la vuelve a abrir
+                                   (sin archivo, usa el más nuevo de Descargas)
   ayuda                            muestra este texto
   version                          muestra la versión
 
@@ -188,6 +190,7 @@ fn run(command: &str, args: &[String]) -> R<bool> {
                 println!("{label:<20} {}", d.name);
             }
         }
+        "actualizar" => update::run(args)?,
         "estado" => {
             // Disco de la carpeta actual si está autorizada; si no, el de HOME.
             let here = absolute(".")

@@ -129,6 +129,10 @@ jobs:
           test "$(ls /usr/share/applications | grep -ci 'file explorer')" = 1
           grep -q favoritos "$datos/centinela"
           apt-get install -y --reinstall "$nuevo"
+          chromeos-file-explorer actualizar "$nuevo" --sin-abrir
+          apt-get remove -y chrome-os-file-explorer
+          apt-get install -y --allow-downgrades ./chromeos-file-explorer_0.2.0_amd64.deb
+          apt-get install -y "$nuevo"
           chromeos-file-explorer version
           chromeos-file-explorer ayuda
           chromeos-file-explorer estado

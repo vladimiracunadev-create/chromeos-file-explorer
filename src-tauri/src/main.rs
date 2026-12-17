@@ -4,6 +4,7 @@ mod cli;
 mod fsops;
 mod query;
 mod trash;
+mod update;
 
 use fsops::{err, Entry, Roots, R};
 use serde::Serialize;

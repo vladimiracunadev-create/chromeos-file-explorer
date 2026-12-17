@@ -425,7 +425,7 @@ body.nosidebar #sidebar { display: none; }
 
 /* ---------- v0.3.0: árbol, filtros, medidores, transferencias y paneles ---------- */
 
-#app { grid-template-rows: auto auto auto auto 1fr auto; }
+#app { grid-template-rows: auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 #app > main { grid-row: 5; }
 #app > .statusbar { grid-row: 6; }
 
