@@ -162,8 +162,8 @@ mod tests {
         let t = Tmp::new();
         t.file("otra-cosa_9.9_amd64.deb", b"");
         t.file("chromeos-file-explorer_0.3.0_amd64.txt", b"");
-        assert!(newest_in(&[t.0.clone()]).is_none());
+        assert!(newest_in(std::slice::from_ref(&t.0)).is_none());
         let p = t.file("chromeos-file-explorer_0.3.0_amd64.deb", b"");
-        assert_eq!(newest_in(&[t.0.clone()]), Some(p));
+        assert_eq!(newest_in(std::slice::from_ref(&t.0)), Some(p));
     }
 }
