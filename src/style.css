@@ -263,7 +263,7 @@ main { display: flex; min-height: 0; padding: 0 8px 8px; gap: 8px; }
 
 .files { flex: 1; overflow: auto; padding: 4px 8px 8px; }
 .spacer { position: relative; }
-.rows { position: absolute; left: 0; right: 0; top: 0; display: grid; column-gap: 6px; will-change: transform; }
+.rows { position: absolute; left: 0; right: 0; top: 0; display: grid; column-gap: 6px; }
 
 .file {
   padding: 4px;

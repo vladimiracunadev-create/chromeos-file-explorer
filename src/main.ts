@@ -1339,9 +1339,13 @@ async function updateMeters() {
     const show = (id: string, used: number, total: number) => {
       const el = $(id);
       const ratio = total ? used / total : 0;
+      const text = `${(used / 1024 ** 3).toFixed(1)} / ${(total / 1024 ** 3).toFixed(1)} GB`;
+      const label = el.querySelector('span')!;
+      // Sin cambios visibles no se toca el DOM: así no se provoca un repintado.
+      if (label.textContent === text) return;
+      label.textContent = text;
       el.querySelector<HTMLElement>('b')!.style.width = `${Math.round(ratio * 100)}%`;
       el.classList.toggle('high', ratio > 0.9);
-      el.querySelector('span')!.textContent = `${(used / 1024 ** 3).toFixed(1)} / ${(total / 1024 ** 3).toFixed(1)} GB`;
     };
     show('memMeter', m.mem_used, m.mem_total);
     show('diskMeter', m.disk_used, m.disk_total);
@@ -1354,7 +1358,7 @@ async function updateMeters() {
 /** Los medidores solo se refrescan con la ventana a la vista. */
 function scheduleMeters() {
   clearInterval(meterTimer);
-  if (caps.meters && document.visibilityState === 'visible') meterTimer = window.setInterval(() => void updateMeters(), 10_000);
+  if (caps.meters && document.visibilityState === 'visible') meterTimer = window.setInterval(() => void (document.hasFocus() && updateMeters()), 30_000);
 }
 
 // --------------------------------------------------- barra de direcciones
