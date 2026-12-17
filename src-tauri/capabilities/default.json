@@ -1,1 +1,1 @@
-{"identifier":"default","description":"Ventana local de exploración","windows":["main"],"permissions":["core:default"]}
+{"identifier":"default","description":"Ventana local de exploración","windows":["main","w-*"],"permissions":["core:default"]}
