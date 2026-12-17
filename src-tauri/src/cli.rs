@@ -189,10 +189,12 @@ fn run(command: &str, args: &[String]) -> R<bool> {
             }
         }
         "estado" => {
-            let m = query::meters(
-                &roots,
-                &absolute(".").or_else(|_| fsops::home().map(|h| h.display().to_string()))?,
-            )?;
+            // Disco de la carpeta actual si está autorizada; si no, el de HOME.
+            let here = absolute(".")
+                .ok()
+                .filter(|p| roots.dir(p).is_ok())
+                .map_or_else(|| fsops::home().map(|h| h.display().to_string()), Ok)?;
+            let m = query::meters(&roots, &here)?;
             println!(
                 "RAM    {:.1} de {:.1} GB\nDisco  {:.1} de {:.1} GB",
                 gib(m.mem_used),

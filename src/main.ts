@@ -164,6 +164,12 @@ function renderFiles(p: Pane) {
     else delete head.dataset.dir;
   }
   p.head.textContent = t.listing?.path ?? '';
+  // Ancho que piden los nombres (aproximado, con tope) para el scroll horizontal.
+  let longest = 0;
+  for (const e of p.shown) if (e.name.length > longest) longest = e.name.length;
+  const nameWidth = Math.min(1100, Math.max(160, Math.round(longest * 7.4) + 48));
+  p.root.style.setProperty('--namew', `${nameWidth}px`);
+  p.spacer.style.minWidth = t.view === 'details' ? `${nameWidth + (p.root.querySelector<HTMLElement>('.head')!.children.length - 1) * 120}px` : '';
   p.spacer.style.height = `${Math.ceil(p.shown.length / p.columns) * p.rowHeight}px`;
   p.files.scrollTop = t.scroll;
   paint(p);
@@ -203,6 +209,7 @@ function createPane(t: Tab): Pane {
   let frame = 0;
   p.files.addEventListener('scroll', () => {
     tabOf(p).scroll = p.files.scrollTop;
+    p.root.querySelector<HTMLElement>('.head')!.scrollLeft = p.files.scrollLeft;
     frame ||= requestAnimationFrame(() => {
       frame = 0;
       paint(p);

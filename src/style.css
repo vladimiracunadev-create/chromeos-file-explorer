@@ -484,3 +484,18 @@ dialog p { white-space: pre-line; }
 
 @media (max-width: 1100px) { .meter i { display: none; } }
 @media (max-width: 860px) { .meters { display: none; } }
+
+/* Barras de desplazamiento siempre visibles. WebKitGTK usa por defecto barras
+   superpuestas que desaparecen, y en carpetas largas no se veía que había más. */
+.files::-webkit-scrollbar { width: 13px; height: 13px; }
+.files::-webkit-scrollbar-track { background: var(--layer-alt); }
+.files::-webkit-scrollbar-thumb { background: var(--muted); border: 3px solid var(--layer-alt); border-radius: 8px; min-height: 36px; min-width: 36px; }
+.files::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+.files::-webkit-scrollbar-corner { background: var(--layer-alt); }
+
+/* Scroll horizontal en la vista de detalles: la columna de nombre reserva lo que
+   piden los nombres y la cabecera se desplaza junto con las filas. */
+.pane[data-view="details"] .row { grid-template-columns: minmax(var(--namew), 1fr) 168px 150px 92px; }
+.pane[data-view="details"] .head { overflow: hidden; padding-right: 25px; }
+@media (max-width: 1000px) { .pane[data-view="details"] .row { grid-template-columns: minmax(var(--namew), 1fr) 152px 88px; } }
+.panes.dual .pane[data-view="details"] .row { grid-template-columns: minmax(var(--namew), 1fr) 84px; }
