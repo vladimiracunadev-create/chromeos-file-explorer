@@ -72,8 +72,10 @@ La 0.3.0 corrige además un fallo grave de la 0.2.0 para Linux: enviar a la pape
 - **Línea de comandos** interna (`Ctrl+K`) y **ayuda** (`F1`).
 
 <div align="center">
-<img src="docs/img/explorador-oscuro.png" alt="Tema oscuro con el panel de detalles abierto" width="430">
+<img src="docs/img/explorador-oscuro.png" alt="Tema oscuro de la 0.3.0" width="430">
 <img src="docs/img/explorador-iconos.png" alt="Vista de iconos" width="430">
+<img src="docs/img/doble-panel.png" alt="Doble panel (F3)" width="430">
+<img src="docs/img/linea-de-comandos.png" alt="Línea de comandos interna (Ctrl+K)" width="430">
 </div>
 
 ### Operaciones de archivos
