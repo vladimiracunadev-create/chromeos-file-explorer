@@ -2,6 +2,7 @@
 mod archive;
 mod cli;
 mod fsops;
+mod memory;
 mod query;
 mod trash;
 mod update;
@@ -348,6 +349,9 @@ async fn archive_create(
 #[tauri::command]
 async fn new_window(app: tauri::AppHandle, path: String) -> R<()> {
     static N: AtomicU64 = AtomicU64::new(1);
+    if let Some(message) = memory::shortage() {
+        return Err(message);
+    }
     let checked = Roots::system().dir(&path)?;
     let script = format!(
         "window.__EXPLORER_START__ = {};",
@@ -368,6 +372,11 @@ async fn new_window(app: tauri::AppHandle, path: String) -> R<()> {
 fn main() -> ExitCode {
     if let Some(code) = cli::main() {
         return code;
+    }
+    if let Some(message) = memory::shortage() {
+        if !memory::confirm(&message) {
+            return ExitCode::FAILURE;
+        }
     }
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![

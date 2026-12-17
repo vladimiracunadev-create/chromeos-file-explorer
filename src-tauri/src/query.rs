@@ -279,6 +279,11 @@ pub fn parse_meminfo(text: &str) -> (u64, u64) {
     (total.saturating_sub(get("MemAvailable:")), total)
 }
 
+pub fn parse_available(text: &str) -> Option<u64> {
+    let line = text.lines().find_map(|l| l.strip_prefix("MemAvailable:"))?;
+    Some(line.split_whitespace().next()?.parse::<u64>().ok()? * 1024)
+}
+
 /// (bytes usados, bytes totales, bytes disponibles para el usuario)
 pub fn disk(p: &Path) -> (u64, u64, u64) {
     let Ok(c) = CString::new(p.as_os_str().as_bytes()) else {
@@ -419,6 +424,8 @@ mod tests {
     fn meminfo() {
         let (used, total) = parse_meminfo("MemTotal:  1000 kB\nMemAvailable:  400 kB\n");
         assert_eq!((used, total), (600 * 1024, 1000 * 1024));
+        assert_eq!(parse_available("MemAvailable:  400 kB\n"), Some(400 * 1024));
+        assert_eq!(parse_available("sin datos"), None);
     }
 
     #[test]
