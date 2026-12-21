@@ -265,6 +265,8 @@ sudo apt install -y build-essential curl file git pkg-config \
 
 ### 8.3 Cadenas de herramientas
 
+Se necesita **Rust 1.89 o posterior** (lo exige la librería de ZIP). La versión de Rust de Debian no alcanza: instálalo con `rustup`.
+
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust; abre una terminal nueva después
 # Node.js 22 LTS con tu gestor de versiones habitual

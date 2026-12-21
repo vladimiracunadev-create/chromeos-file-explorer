@@ -90,7 +90,7 @@ pub fn list(roots: &Roots, path: &str) -> R<Vec<Item>> {
             for i in 0..zip.len().min(LIST_LIMIT) {
                 let e = zip.by_index_raw(i).map_err(err)?;
                 out.push(Item {
-                    name: e.name().to_owned(),
+                    name: e.name().map_err(err)?.into_owned(),
                     size: e.size(),
                     folder: e.is_dir(),
                 });
@@ -211,9 +211,11 @@ fn extract_limited(
                 for i in 0..zip.len() {
                     let mut e = zip.by_index(i).map_err(err)?;
                     if e.is_symlink() {
-                        return Err(format!("El archivo contiene un enlace: {}", e.name()));
+                        let name = e.name().map_err(err)?;
+                        return Err(format!("El archivo contiene un enlace: {name}"));
                     }
-                    let (name, folder) = (PathBuf::from(e.name()), e.is_dir());
+                    let name = PathBuf::from(e.name().map_err(err)?.as_ref());
+                    let folder = e.is_dir();
                     sink.put(&name, folder, &mut e)?;
                 }
                 Ok(())
