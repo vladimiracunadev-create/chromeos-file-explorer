@@ -1,7 +1,7 @@
 [package]
 name = "chromeos-file-explorer"
 version = "0.3.0"
-rust-version = "1.82"
+rust-version = "1.89"
 edition = "2021"
 license = "MIT"
 [build-dependencies]
@@ -14,7 +14,7 @@ libc = "0.2"
 gtk = "0.19"
 flate2 = "1"
 tar = { version = "0.4", default-features = false }
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [profile.release]
 lto = "thin"

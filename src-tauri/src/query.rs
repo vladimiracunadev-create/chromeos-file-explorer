@@ -88,7 +88,7 @@ pub fn search(
                 break 'walk;
             }
             out.scanned += 1;
-            if out.scanned % 2000 == 0 {
+            if out.scanned.is_multiple_of(2000) {
                 report(out.scanned);
             }
             if !hidden && item.file_name().as_bytes().starts_with(b".") {
